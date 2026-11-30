@@ -1,0 +1,1687 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f0e6" id="metaTheme">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="一日の記録">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="manifest" href="manifest.webmanifest">
+<title>一日の記録</title>
+<style>
+:root{
+  --bg:#f5f0e6; --surface:#fffdf8; --surface2:#f0eadf; --ink:#1c2230; --ink2:#4b5263; --muted:#6f7078;
+  --line:rgba(28,34,48,.09); --accent:#1f3b6f; --accent-ink:#ffffff;
+  --acc-a:rgba(31,59,111,.09); --acc-b:rgba(31,59,111,.17);
+  --plan:#9a7a3c; --plan-a:rgba(176,138,74,.16); --danger:#b04a36; --danger-a:rgba(176,74,54,.10);
+  --shadow:0 1px 2px rgba(40,34,20,.05),0 8px 24px rgba(40,34,20,.06);
+  --shadow-fab:0 10px 26px rgba(31,59,111,.30);
+  --scrim:rgba(18,20,28,.40);
+  --c0:#1f3b6f; --c1:#4a6296; --c2:#7f93ba; --c3:#b2bfd8; --c4:#b79b66; --c5:#8f9a85; --c6:#a98a8a; --c7:#6f7a8a; --c8:#cdc6b6;
+  --r:18px; --r-sm:14px; --fs:16px; --tabh:64px;
+  --font:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+  --ease:cubic-bezier(.22,.8,.26,1);
+}
+html[data-theme="dark"]{
+  --bg:#0f1117; --surface:#171a22; --surface2:#1f232d; --ink:#ece8de; --ink2:#b5b6bd; --muted:#8e9099;
+  --line:rgba(255,255,255,.08); --accent:#9db4e6; --accent-ink:#0f1117;
+  --acc-a:rgba(157,180,230,.12); --acc-b:rgba(157,180,230,.22);
+  --plan:#d2b077; --plan-a:rgba(210,176,119,.14); --danger:#e58a76; --danger-a:rgba(229,138,118,.13);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+  --shadow-fab:0 10px 26px rgba(0,0,0,.45);
+  --scrim:rgba(0,0,0,.55);
+  --c0:#9db4e6; --c1:#7a93c8; --c2:#5a74a8; --c3:#41557f; --c4:#c4a870; --c5:#9aa68f; --c6:#b79595; --c7:#8591a2; --c8:#59574f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);font-size:1rem;line-height:1.6;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;min-height:100vh;
+  padding-bottom:calc(var(--tabh) + 112px + env(safe-area-inset-bottom));transition:background .3s ease,color .3s ease}
+body.noscroll{overflow:hidden}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+input,textarea{font-family:inherit;color:inherit;font-size:max(16px,1rem)}
+h1,h2,h3,h4,p{margin:0}
+[hidden]{display:none!important}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.s{width:18px;height:18px}
+svg.i.l{width:30px;height:30px;stroke-width:1.5}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.wrap{max-width:640px;margin:0 auto;padding-left:20px;padding-right:20px}
+.label{font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+
+/* header */
+.top{position:sticky;top:0;z-index:30;background:rgba(245,240,230,.82);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px)}
+html[data-theme="dark"] .top{background:rgba(15,17,23,.80)}
+.top-in{display:flex;align-items:center;gap:4px;min-height:56px;padding-top:env(safe-area-inset-top)}
+.top h1{flex:1;font-size:1.55rem;font-weight:700;letter-spacing:.01em;line-height:1.2}
+.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--ink2);transition:background .15s,transform .15s;flex:none}
+.ib:active{background:var(--acc-a);transform:scale(.94)}
+.ib.back{margin-left:-10px;color:var(--accent)}
+
+/* daynav */
+.daynav{display:flex;align-items:center;gap:6px;padding:6px 0 14px}
+.dn-main{flex:1;min-width:0}
+.dn-date{font-size:1.9rem;font-weight:700;line-height:1.1}
+.dn-sub{font-size:.8rem;color:var(--muted);margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--acc-a);color:var(--accent);font-size:.84rem;font-weight:600;transition:transform .15s,background .15s;white-space:nowrap}
+.pill:active{transform:scale(.96);background:var(--acc-b)}
+.dn-btn{background:var(--surface);box-shadow:var(--shadow);color:var(--ink)}
+
+/* views */
+.view.enter{animation:viewIn .34s var(--ease) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-h h2{font-size:.78rem;font-weight:600;color:var(--muted);letter-spacing:.06em}
+.rise{animation:rise .42s var(--ease) both;animation-delay:calc(var(--n,0)*40ms)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:16px;font-weight:650;font-size:1rem;transition:transform .15s,opacity .15s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.soft{background:var(--acc-a);color:var(--accent)}
+.btn.plain{background:var(--surface2);color:var(--ink)}
+.btn.danger{background:var(--danger-a);color:var(--danger)}
+.btn.sm{height:42px;width:auto;padding:0 16px;font-size:.88rem;border-radius:14px;white-space:nowrap;flex:none}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.link{display:inline-flex;align-items:center;gap:4px;color:var(--accent);font-weight:600;font-size:.86rem;padding:8px 2px}
+.link.danger{color:var(--danger)}
+
+/* empty */
+.empty{text-align:center;padding:34px 22px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.empty .ico{width:60px;height:60px;border-radius:20px;background:var(--acc-a);color:var(--accent);display:grid;place-items:center;margin-bottom:8px}
+.empty h3{font-size:1.05rem;font-weight:650}
+.empty p{font-size:.88rem;color:var(--muted);max-width:26em}
+.empty .btn{margin-top:14px;width:auto;padding:0 26px}
+
+/* banners */
+.banner{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:var(--r);padding:12px 12px 12px 14px;box-shadow:var(--shadow);animation:rise .4s var(--ease) both}
+.banner .bi{width:38px;height:38px;border-radius:12px;background:var(--acc-a);color:var(--accent);display:grid;place-items:center;flex:none}
+.banner .bt{flex:1;font-size:.84rem;line-height:1.5;min-width:0;color:var(--ink2)}
+.banner .bt b{display:block;font-size:.92rem;color:var(--ink)}
+.banner.warn .bi{background:var(--plan-a);color:var(--plan)}
+.banner .x{width:36px;height:36px;display:grid;place-items:center;color:var(--muted);border-radius:10px;flex:none}
+
+/* week */
+.wk{padding:16px 18px 14px}
+.wk-total{font-size:1.9rem;font-weight:700;line-height:1.15}
+.wk-total small,.stat .v small{font-size:.76rem;font-weight:500;color:var(--muted);margin:0 4px 0 2px}
+.wk-cols{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.wk-col{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 0}
+.wk-bar{width:12px;height:52px;border-radius:7px;background:var(--surface2);display:flex;flex-direction:column-reverse;overflow:hidden}
+.wk-bar i{display:block;width:100%;transform-origin:bottom;animation:grow .7s var(--ease) both}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.wk-col span{font-size:.68rem;color:var(--muted)}
+.wk-col.sel span{color:var(--accent);font-weight:700}
+.wk-col.sel .wk-bar{box-shadow:0 0 0 2px var(--acc-b)}
+.wk-comp{display:flex;height:6px;border-radius:4px;overflow:hidden;background:var(--surface2);margin-top:12px}
+.wk-comp i{display:block;height:100%;animation:growx .7s var(--ease) both;transform-origin:left}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.wk-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:.74rem;color:var(--ink2)}
+.wk-leg span{display:inline-flex;align-items:center;gap:5px}
+.wk-leg em{width:8px;height:8px;border-radius:3px;display:inline-block}
+.wk-leg b{font-weight:600;color:var(--ink)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:10px}
+.stat{background:var(--surface);border-radius:var(--r);padding:14px 14px 12px;box-shadow:var(--shadow);min-width:0}
+.stat .v{font-size:1.9rem;font-weight:700;line-height:1.15;white-space:nowrap}
+.tl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;font-size:.74rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:10px;border-radius:4px;display:inline-block}
+.legend .a{background:var(--acc-b);border-left:3px solid var(--accent)}
+.legend .p{background:repeating-linear-gradient(135deg,var(--plan-a) 0 3px,transparent 3px 6px);border:1px dashed var(--plan)}
+
+/* timeline */
+.tl{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 0;overflow:hidden}
+.tl-grid{position:relative;cursor:pointer}
+.tl-h{position:absolute;left:0;right:0;height:0;pointer-events:none}
+.tl-h span{position:absolute;left:0;width:50px;text-align:right;top:-8px;font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-h i{position:absolute;left:58px;right:16px;top:0;border-top:1px solid var(--line)}
+.tl-track{position:absolute;left:58px;right:16px;top:0;bottom:0;pointer-events:none}
+.ev{position:absolute;pointer-events:auto;text-align:left;border-radius:12px;padding:6px 10px;overflow:hidden;background:var(--acc-b);border-left:3px solid var(--accent);transition:transform .15s;animation:evIn .45s var(--ease) both;cursor:pointer}
+@keyframes evIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.ev:active{transform:scale(.98)}
+.ev.plan{background:repeating-linear-gradient(135deg,var(--plan-a) 0 6px,transparent 6px 12px);border:1.5px dashed var(--plan);border-left:3px dashed var(--plan)}
+.ev-t{display:block;font-size:.84rem;font-weight:650;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-m{display:flex;align-items:center;gap:6px;font-size:.68rem;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;margin-top:1px}
+.ev-m svg{width:12px;height:12px;stroke-width:2}
+.slot{position:absolute;left:0;right:0;height:32px;border-radius:12px;border:1.5px dashed var(--accent);background:var(--acc-a);color:var(--accent);font-size:.78rem;font-weight:600;padding:5px 10px;pointer-events:none;animation:evIn .2s var(--ease) both;display:flex;align-items:center;gap:6px}
+.nowline{position:absolute;left:-6px;right:-4px;height:0;border-top:2px solid var(--danger);z-index:5;pointer-events:none}
+.nowline b{position:absolute;left:-52px;top:-10px;font-size:.66rem;font-weight:700;color:var(--danger);background:var(--surface);padding:1px 5px;border-radius:7px;width:48px;text-align:center}
+.nowline::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--danger)}
+
+/* fab / tabs */
+.fab{position:fixed;z-index:35;right:max(20px,calc((100vw - 640px)/2 + 20px));bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:22px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:var(--shadow-fab);transition:transform .2s var(--ease)}
+.fab:active{transform:scale(.92)}
+.fab svg{width:28px;height:28px;stroke-width:2}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,253,248,.86);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+html[data-theme="dark"] .tabs{background:rgba(23,26,34,.86)}
+.tabs-in{display:flex;max-width:640px;margin:0 auto;height:var(--tabh);padding:0 8px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.66rem;font-weight:550;color:var(--muted);position:relative;transition:color .2s}
+.tab svg{transition:transform .25s var(--ease)}
+.tab[aria-selected="true"]{color:var(--accent)}
+.tab[aria-selected="true"] svg{transform:translateY(-1px) scale(1.06)}
+.tab .dot{position:absolute;top:9px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--surface)}
+
+/* sheet */
+.backdrop{position:fixed;left:0;right:0;top:0;bottom:0;z-index:60;background:transparent;display:flex;align-items:flex-end;justify-content:center;transition:background .28s ease}
+.backdrop.open{background:var(--scrim)}
+.sheet{width:100%;max-width:600px;max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--surface);border-radius:26px 26px 0 0;padding:8px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .34s var(--ease);box-shadow:0 -10px 40px rgba(0,0,0,.14)}
+.backdrop.open .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.grab-area{padding:4px 0 2px;touch-action:none;cursor:grab}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sheet-h h2{font-size:1.2rem;font-weight:700}
+.sheet-h .ib{margin-right:-10px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.field>label{font-size:.74rem;color:var(--muted);font-weight:550;letter-spacing:.03em}
+.inp,.field textarea{width:100%;padding:14px 16px;border:1.5px solid transparent;border-radius:var(--r-sm);background:var(--surface2);outline:0;transition:border-color .15s,background .15s;-webkit-appearance:none;appearance:none}
+.inp:focus,.field textarea:focus{border-color:var(--accent);background:var(--surface)}
+.inp.big{font-size:max(17px,1.1rem);font-weight:600}
+.field textarea{min-height:92px;resize:vertical;line-height:1.7}
+.inp[type=time]{min-height:52px;text-align:left}
+.seg{display:flex;background:var(--surface2);border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;height:42px;border-radius:12px;font-size:.88rem;font-weight:550;color:var(--ink2);transition:all .2s var(--ease)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.10)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border-radius:999px;background:var(--surface2);font-size:.86rem;color:var(--ink2);white-space:nowrap;flex:none;transition:all .15s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+.chip.rec{background:var(--danger-a);color:var(--danger)}
+.chip.rec i{width:8px;height:8px;border-radius:50%;background:var(--danger);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25;transform:scale(.8)}}
+.row{display:flex;gap:12px}
+.row>*{flex:1;min-width:0}
+.err{color:var(--danger);font-size:.82rem;margin:-6px 0 12px;min-height:0}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.thumb{position:relative;width:76px;height:76px;border-radius:14px;overflow:hidden;background:var(--surface2);animation:evIn .3s var(--ease) both}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .x{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
+.thumb .x svg{width:12px;height:12px;stroke-width:2.4}
+.media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.media-grid button{display:block;padding:0}
+.media-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
+.aud{display:flex;align-items:center;gap:10px;background:var(--surface2);border-radius:var(--r-sm);padding:8px 12px 8px 8px;margin-top:10px;width:100%;animation:evIn .3s var(--ease) both}
+.aud-b{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.aud-b svg{width:16px;height:16px;stroke:none;fill:currentColor}
+.aud-t{flex:1;min-width:0}
+.aud-bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.aud-bar i{display:block;height:100%;width:0;background:var(--accent)}
+.aud-l{display:block;font-size:.72rem;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aud-time{font-size:.74rem;color:var(--muted);min-width:34px;text-align:right}
+.aud .rm{width:32px;height:32px;display:grid;place-items:center;color:var(--muted);border-radius:10px}
+.lb{position:fixed;left:0;right:0;top:0;bottom:0;z-index:80;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.lb.open{opacity:1}
+.lb img{max-width:96vw;max-height:90vh;border-radius:8px}
+.detail-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;font-size:.74rem;font-weight:650;background:var(--acc-b);color:var(--accent)}
+.tag.plan{background:var(--plan-a);color:var(--plan)}
+.btn-row{display:flex;gap:10px;margin-top:6px}
+.btn-row .btn{flex:1}
+
+/* journal */
+.paper{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:20px 20px 14px;display:flex;flex-direction:column}
+.paper textarea{width:100%;min-height:34vh;border:0;outline:0;resize:none;line-height:2;font-size:max(16px,1.04rem);padding:0;overflow:hidden;
+  background-color:transparent;background-image:linear-gradient(to bottom,transparent calc(2em - 1px),var(--line) calc(2em - 1px));background-size:100% 2em;background-attachment:local}
+.paper textarea::placeholder{color:var(--muted);opacity:.85}
+.jmeta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:.76rem;color:var(--muted);min-height:24px}
+.saved{display:inline-flex;align-items:center;gap:5px;color:var(--accent);opacity:0;transition:opacity .3s}
+.saved.on{opacity:1}
+.saved svg{width:14px;height:14px;stroke-width:2.2}
+.jtools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mic{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;background:var(--acc-a);color:var(--accent);font-weight:650;font-size:.9rem;transition:all .2s}
+.mic:active{transform:scale(.96)}
+.mic.rec{background:var(--danger);color:#fff;animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 7px var(--danger-a)}}
+.fb-line{display:flex;gap:12px;padding:10px 0;animation:rise .5s var(--ease) both;animation-delay:calc(var(--n,0)*120ms)}
+.fb-line b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc-b);color:var(--accent);font-size:.72rem;display:grid;place-items:center;margin-top:2px}
+.fb-line p{font-size:.94rem;line-height:1.75}
+.fb-line+.fb-line{border-top:1px solid var(--line)}
+.callout{outline:1.5px solid var(--acc-b);background:var(--surface)}
+.bi2{width:44px;height:44px;border-radius:14px;background:var(--acc-a);color:var(--accent);display:grid;place-items:center;flex:none}
+
+/* news */
+.news{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.news-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.news-no{font-size:.7rem;font-weight:700;color:var(--accent);letter-spacing:.08em}
+.news h3{font-size:1.06rem;font-weight:700;line-height:1.45;margin-top:2px}
+.news dl{margin:14px 0 0;display:flex;flex-direction:column;gap:10px}
+.news dl>div{display:grid;grid-template-columns:5.8em 1fr;gap:10px;align-items:baseline}
+.news dt{font-size:.7rem;color:var(--accent);font-weight:650;background:var(--acc-a);border-radius:8px;padding:2px 0;text-align:center}
+.news dd{margin:0;font-size:.92rem;line-height:1.7}
+.news .src{margin-top:12px;font-size:.72rem;color:var(--muted)}
+
+/* philosophy */
+.philo{width:100%;min-height:240px;border:0;outline:0;background:transparent;resize:vertical;font-size:max(16px,1.04rem);line-height:2;padding:0}
+.quote{background:var(--surface2);border-radius:var(--r-sm);padding:14px 16px;font-size:.9rem;line-height:1.9;white-space:pre-wrap}
+.hist{display:block;width:100%;text-align:left;padding:14px 0;border-top:1px solid var(--line)}
+.hist.first{border-top:0;padding-top:0}
+.hist b{font-size:.98rem}
+.hist p{font-size:.84rem;color:var(--muted);margin-top:3px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* search */
+.sbox{position:relative}
+.sbox svg.i{position:absolute;left:16px;top:50%;margin-top:-11px;color:var(--muted);pointer-events:none}
+.sbox .inp{padding-left:46px;padding-right:46px;height:54px;background:var(--surface);box-shadow:var(--shadow)}
+.sbox .clr{position:absolute;right:6px;top:5px;width:44px;height:44px;display:grid;place-items:center;color:var(--muted)}
+.sgroup{font-size:.74rem;font-weight:600;color:var(--muted);letter-spacing:.05em;margin:6px 4px 8px}
+.sres{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:var(--r-sm);background:var(--surface);box-shadow:var(--shadow);margin-bottom:10px;transition:transform .15s}
+.sres:active{transform:scale(.985)}
+.sres .meta{display:flex;gap:8px;align-items:center;font-size:.72rem;color:var(--muted);margin-bottom:3px}
+.sres .meta .tag{height:20px;font-size:.66rem;padding:0 8px}
+.sres b{font-weight:650;font-size:.95rem}
+.sres p{font-size:.84rem;color:var(--ink2);margin-top:2px;line-height:1.6}
+mark{background:var(--acc-b);color:inherit;border-radius:4px;padding:0 2px}
+
+/* settings */
+.group{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:4px 18px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--line);min-height:62px}
+.setrow:first-child{border-top:0}
+.setrow>div:first-child{min-width:0;flex:1}
+.setrow .lbl{font-size:.96rem;font-weight:550}
+.setrow .hint{font-size:.76rem;color:var(--muted);margin-top:1px;line-height:1.5}
+.setrow .inp{width:128px;padding:10px 12px;min-height:44px;flex:none}
+.setrow .seg{flex:none}
+.setrow .seg button{height:36px;font-size:.8rem;padding:0 11px;white-space:nowrap;flex:none}
+.gtitle{font-size:.74rem;font-weight:600;color:var(--muted);letter-spacing:.06em;margin:4px 6px -6px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:90;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 16px;font-size:.88rem;display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s var(--ease);max-width:min(92vw,520px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{font-weight:700;color:var(--c3);white-space:nowrap;padding:8px 2px}
+html[data-theme="dark"] .toast button{color:var(--accent-ink);opacity:.8}
+
+/* onboarding */
+.onb{position:fixed;left:0;right:0;top:0;bottom:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom));transition:opacity .35s,transform .35s var(--ease)}
+.onb.out{opacity:0;transform:scale(1.02);pointer-events:none}
+.onb-skip{align-self:flex-end;margin-right:14px;height:44px;padding:0 14px;color:var(--muted);font-weight:600;font-size:.88rem}
+.onb-track{flex:1;position:relative;min-height:0}
+.onb-slide{max-width:640px;margin:0 auto;padding:10px 28px;display:flex;flex-direction:column;justify-content:center;gap:12px;position:absolute;left:0;right:0;top:0;bottom:0;opacity:0;transform:translateX(40px);transition:opacity .4s,transform .5s var(--ease);pointer-events:none;overflow-y:auto}
+.onb-slide.on{opacity:1;transform:none;pointer-events:auto}
+.onb-slide.past{transform:translateX(-40px)}
+.onb-art{height:190px;display:grid;place-items:center;margin-bottom:6px;color:var(--accent)}
+.onb-art svg{width:200px;height:180px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.onb-slide h2{font-size:1.65rem;font-weight:750;line-height:1.35}
+.onb-slide p{font-size:1rem;color:var(--ink2);line-height:1.85}
+.onb-foot{max-width:640px;width:100%;margin:0 auto;padding:0 24px}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+.dots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:all .3s var(--ease)}
+.dots i.on{width:22px;background:var(--accent)}
+.onb-set{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.onb-set .r{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border-radius:var(--r-sm);padding:10px 14px;box-shadow:var(--shadow);gap:10px}
+.onb-set .r span{font-size:.92rem;font-weight:600}
+.onb-set .inp{width:128px;padding:9px 12px;min-height:44px}
+
+@media (max-width:360px){
+  .stat{padding:12px 10px}.stat .v{font-size:1.55rem}
+  .setrow .inp{width:112px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <button class="ib back" id="backBtn" data-act="back" aria-label="戻る" hidden></button>
+    <h1 id="title">今日</h1>
+    <button class="ib" data-act="go-search" aria-label="検索" id="btnSearch"></button>
+    <button class="ib" data-act="go-settings" aria-label="設定" id="btnSettings"></button>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="daynav" id="daynav">
+    <div class="dn-main"><div class="dn-date num" id="dnDate">—</div><div class="dn-sub" id="dnSub"></div></div>
+    <button class="pill" data-act="today" id="todayBtn" hidden>今日に戻る</button>
+    <button class="ib dn-btn" data-act="prev" aria-label="前の日" id="btnPrev"></button>
+    <button class="ib dn-btn" data-act="next" aria-label="次の日" id="btnNext"></button>
+  </div>
+
+  <section class="view" id="view-today">
+    <div class="stack">
+      <div class="stack" id="banners" style="gap:10px"></div>
+      <div class="card wk" id="weekCard"></div>
+      <div class="stats" id="stats"></div>
+      <div class="tl-bar">
+        <div class="legend"><span><i class="a"></i>記録</span><span><i class="p"></i>予定</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="pill" data-act="new-plan" id="addPlan"></button>
+          <button class="pill" data-act="plan-tomorrow" id="planTomorrow"></button>
+        </div>
+      </div>
+      <div class="card empty" id="todayEmpty" hidden></div>
+      <div class="tl"><div class="tl-grid" id="tlGrid"></div></div>
+    </div>
+  </section>
+  <section class="view" id="view-journal" hidden><div class="stack" id="journalBox"></div></section>
+  <section class="view" id="view-news" hidden><div class="stack" id="newsBox"></div></section>
+  <section class="view" id="view-philosophy" hidden><div class="stack" id="philoBox"></div></section>
+  <section class="view" id="view-search" hidden><div class="stack" id="searchBox"></div></section>
+  <section class="view" id="view-settings" hidden><div class="stack" id="settingsBox"></div></section>
+</main>
+
+<button class="fab" id="fab" data-act="new" aria-label="記録する"></button>
+<nav class="tabs" aria-label="メインメニュー"><div class="tabs-in" id="tabs"></div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+(() => {
+"use strict";
+
+/* ======================================================================
+   文言（差し替えやすいよう1か所に集約）
+   ====================================================================== */
+const COPY = {
+  onboarding: [
+    { t: "一日を、時間で見る", d: "したことと、これからの予定をひとつのタイムラインに。空いている時間をタップすると、その時刻から記録できます。" },
+    { t: "思いついたことを、ひとこと", d: "日記は一行から。書いた言葉は自動で保存されます。" },
+    { t: "眠る前に、一日を振り返る", d: "記録と日記から、今日を数行にまとめられます。声かけの時刻は設定で変えられます。" },
+  ],
+  btn: { next: "次へ", start: "はじめる", skip: "スキップ", back: "戻る" },
+  fbTitle: "夜の振り返り",
+  empty: {
+    today:      { t: "この日はまだ、記録も予定もありません。", d: "", cta: "記録する" },
+    journal:    { t: "今、頭に浮かんだことを一行だけ。", d: "" },
+    feedback:   { t: "今日の記録と日記を、数行で読み返せます。", d: "", cta: "振り返りを作る" },
+    feedbackNone:{ t: "今日の記録か日記があると、振り返りを作れます。", d: "", cta: "日記を書く" },
+    news:       { t: "気になったニュースを、まず1本。", d: "1本を3行（何が起きた／なぜ大事／どう説明する）で残します。", cta: "ニュースを追加" },
+    philo:      { t: "今、大事にしたいことを一つ書いてみましょう。", d: "月に一度、今の考えを保存すると、ここに積み重なります。", cta: "今月の考えを書く" },
+    search:     { t: "思い出せる言葉で、記録と日記を探せます。", d: "", cta: "検索欄に入力" },
+    searchNone: { t: "見つかりませんでした。別の言葉で探してみましょう。", d: "", cta: "検索語を変える" },
+  },
+  notif: {
+    morning: ["朝のニュース", "気になるニュースを、まず1本まとめてみませんか？"],
+    bedtime: ["今日を振り返る", "寝る前に、今日の記録と日記を振り返ってみませんか？"],
+    unsupported: "この環境では端末に通知できません。時刻の声かけはアプリ内に表示します。",
+  },
+  bannerMorning: ["朝のニュースの時間です", "気になるニュースを、まず1本まとめてみませんか？", "開く"],
+  bannerBedtime: ["そろそろ寝る時刻です", "寝る前に、今日の記録と日記を振り返ってみませんか？", "振り返る"],
+  saved: "保存済み",
+};
+
+/* ======================================================================
+   ユーティリティ
+   ====================================================================== */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const pad = n => String(n).padStart(2, "0");
+const toMin = hhmm => { const [h, m] = String(hhmm || "0:0").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+const toHHMM = m => `${pad(Math.floor(m / 60) % 24)}:${pad(Math.round(m % 60))}`;
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseYmd = s => new Date(s + "T00:00:00");
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const WD = ["日", "月", "火", "水", "木", "金", "土"];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const reduced = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const buzz = () => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(8); } catch (_) {} };
+const evDur = e => Math.max(0, toMin(e.end) - toMin(e.start));
+const fmtDur = m => m >= 60 ? `${Math.floor(m / 60)}時間${m % 60 ? (m % 60) + "分" : ""}` : `${m}分`;
+const fmtClock = ts => new Date(ts).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+const clone = o => JSON.parse(JSON.stringify(o));
+const isToday = () => state.date === ymd(new Date());
+
+const ICONS = {
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  book: '<path d="M6 4.5h9.5L19 8v11.5H6z"/><path d="M15.5 4.5V8H19"/><path d="M9.5 12h6M9.5 15.5h6"/>',
+  news: '<path d="M4.5 6h12v12h-12z"/><path d="M16.5 9.5h3v7a1.5 1.5 0 0 1-1.5 1.5"/><path d="M7.5 9h6M7.5 12h6M7.5 15h3.5"/>',
+  bulb: '<path d="M12 3.8a5.7 5.7 0 0 1 3.3 10.4v3.3H8.7v-3.3A5.7 5.7 0 0 1 12 3.8z"/><path d="M9.8 20.2h4.4"/>',
+  search: '<circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6l4 4"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  left: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+  right: '<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  camera: '<path d="M4.5 8.5h3l1.5-2.5h6l1.5 2.5h3v10h-15z"/><circle cx="12" cy="13" r="3.2"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  wave: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>',
+  play: '<path d="M8 5.5v13l11-6.5z" style="stroke:none"/>',
+  pause: '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" style="stroke:none"/>',
+  trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 11v5M13.5 11v5"/>',
+  edit: '<path d="M5 19l1-4L16.5 4.5l3 3L9 18z"/><path d="M14.5 6.5l3 3"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  moon: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M6 18l1.4-1.4M16.6 7.4L18 6"/>',
+  spark: '<path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/>',
+  copy: '<rect x="8.5" y="8.5" width="10" height="11" rx="2"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H7A1.5 1.5 0 0 0 5.5 6v9A1.5 1.5 0 0 0 7 16.5h1.5"/>',
+  cal: '<rect x="4.5" y="5.5" width="15" height="14" rx="2.5"/><path d="M4.5 10h15M8.5 3.5v3M15.5 3.5v3"/>',
+  down: '<path d="M12 4.5v11M7.5 11.5L12 16l4.5-4.5M5 19.5h14"/>',
+  up: '<path d="M12 15.5v-11M7.5 8.5L12 4l4.5 4.5M5 19.5h14"/>',
+  bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.5h4"/>',
+  alert: '<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10.5v4M12 17v.2"/>',
+  pen: '<path d="M4.5 19.5l3.5-1 9.8-9.8-2.5-2.5L5.5 16z"/><path d="M13.5 6.5l2.5 2.5"/>',
+};
+const icon = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+
+/* ======================================================================
+   保存：IndexedDB → localStorage → メモリ の3段フォールバック
+   ====================================================================== */
+const DB_NAME = "daylog", DB_VER = 1, LS_KEY = "daylog-data-v1";
+let db = null;
+let storageMode = "mem";            // idb | ls | mem
+const lsData = { days: {}, meta: {}, media: {} };
+const memMedia = new Map(), memDays = {}, memMeta = {}, mediaCache = new Map();
+const LS_MEDIA_MAX = 3000000;       // localStorage時：1ファイル約3MBまで
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const rq = window.indexedDB.open(DB_NAME, DB_VER);
+    rq.onupgradeneeded = () => {
+      const d = rq.result;
+      if (!d.objectStoreNames.contains("days"))  d.createObjectStore("days",  { keyPath: "date" });
+      if (!d.objectStoreNames.contains("media")) d.createObjectStore("media", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("meta"))  d.createObjectStore("meta",  { keyPath: "k" });
+    };
+    rq.onsuccess = () => { db = rq.result; res(db); };
+    rq.onerror = () => rej(rq.error || new Error("idb error"));
+    rq.onblocked = () => rej(new Error("blocked"));
+  });
+}
+const tx = (store, mode = "readonly") => db.transaction(store, mode).objectStore(store);
+const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+
+function lsLoad() {
+  try {
+    const raw = window.localStorage.getItem(LS_KEY);
+    if (raw) { const d = JSON.parse(raw); Object.assign(lsData.days, d.days || {}); Object.assign(lsData.meta, d.meta || {}); Object.assign(lsData.media, d.media || {}); }
+    return true;
+  } catch (e) { return false; }
+}
+function lsSave() {
+  try { window.localStorage.setItem(LS_KEY, JSON.stringify(lsData)); return true; }
+  catch (e) { toast("保存できる容量がいっぱいです"); return false; }
+}
+async function initStorage() {
+  try {
+    if (!window.indexedDB) throw new Error("no idb");
+    await Promise.race([openDB(), sleep(2500).then(() => { throw new Error("timeout"); })]);
+    await req(tx("meta", "readwrite").put({ k: "__probe", v: Date.now() }));
+    storageMode = "idb"; return;
+  } catch (e) { try { if (db) db.close(); } catch (_) {} db = null; }
+  try {
+    window.localStorage.setItem("__probe", "1"); window.localStorage.removeItem("__probe");
+    if (lsLoad()) { storageMode = "ls"; return; }
+  } catch (e) {}
+  storageMode = "mem";
+}
+async function getMeta(k) {
+  try {
+    if (storageMode === "idb") { const v = await req(tx("meta").get(k)); return v ? v.v : undefined; }
+    if (storageMode === "ls") return lsData.meta[k];
+    return memMeta[k];
+  } catch (e) { return undefined; }
+}
+async function setMeta(k, v) {
+  try {
+    if (storageMode === "idb") { await req(tx("meta", "readwrite").put({ k, v })); return; }
+    if (storageMode === "ls") { lsData.meta[k] = v; lsSave(); return; }
+    memMeta[k] = v;
+  } catch (e) { toast("保存できませんでした"); }
+}
+async function getDay(date) {
+  try {
+    if (storageMode === "idb") return await req(tx("days").get(date));
+    if (storageMode === "ls") { const d = lsData.days[date]; return d ? clone(d) : undefined; }
+    return memDays[date] ? clone(memDays[date]) : undefined;
+  } catch (e) { return undefined; }
+}
+async function putDay(day) {
+  try {
+    if (storageMode === "idb") { await req(tx("days", "readwrite").put(day)); return; }
+    if (storageMode === "ls") { lsData.days[day.date] = clone(day); lsSave(); return; }
+    memDays[day.date] = clone(day);
+  } catch (e) { toast("保存できませんでした"); }
+}
+async function allDays() {
+  try {
+    if (storageMode === "idb") return await req(tx("days").getAll());
+    if (storageMode === "ls") return Object.keys(lsData.days).map(k => lsData.days[k]);
+    return Object.keys(memDays).map(k => memDays[k]);
+  } catch (e) { return []; }
+}
+
+const blobToDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+function dataURLtoBlob(u) {
+  const i = u.indexOf(","), head = u.slice(0, i), body = u.slice(i + 1);
+  const m = /data:([^;,]+)/.exec(head), bin = atob(body), arr = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+  return new Blob([arr], { type: m ? m[1] : "application/octet-stream" });
+}
+function loadImage(blob) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(blob), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("img")); };
+    im.src = url;
+  });
+}
+async function shrinkImage(blob, max = 1400, q = 0.82) {
+  if (!(blob.type || "").startsWith("image/") || blob.type === "image/gif") return blob;
+  try {
+    const im = await loadImage(blob);
+    const w0 = im.naturalWidth, h0 = im.naturalHeight, scale = Math.min(1, max / Math.max(w0, h0));
+    if (scale === 1 && blob.size < 500 * 1024) return blob;
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w0 * scale)); c.height = Math.max(1, Math.round(h0 * scale));
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    const out = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+    if (!out) return blob;
+    return (scale < 1 || out.size < blob.size) ? out : blob;
+  } catch (e) { return blob; }
+}
+async function putMediaRaw(id, blob, name) {
+  if (storageMode === "idb") { await req(tx("media", "readwrite").put({ id, blob, name, at: Date.now() })); return true; }
+  if (storageMode === "ls") {
+    const dataUrl = await blobToDataURL(blob);
+    if (dataUrl.length > LS_MEDIA_MAX) return false;
+    lsData.media[id] = { type: blob.type, name, dataUrl, at: Date.now() };
+    if (!lsSave()) { delete lsData.media[id]; return false; }
+    return true;
+  }
+  memMedia.set(id, { blob, name, at: Date.now() }); return true;
+}
+async function putMedia(blob, name = "") {
+  const id = uid();
+  try {
+    let b = await shrinkImage(blob);
+    if (storageMode === "ls" && (b.type || "").startsWith("image/")) {
+      let d = await blobToDataURL(b);
+      if (d.length > LS_MEDIA_MAX) { b = await shrinkImage(blob, 1000, 0.7); d = await blobToDataURL(b); }
+      if (d.length > LS_MEDIA_MAX) b = await shrinkImage(blob, 700, 0.6);
+    }
+    const ok = await putMediaRaw(id, b, name);
+    if (!ok) { toast("添付が大きすぎて保存できませんでした（3MBまで）"); return null; }
+    return id;
+  } catch (e) { toast("添付を保存できませんでした"); return null; }
+}
+async function getMedia(id) {
+  if (mediaCache.has(id)) return mediaCache.get(id);
+  let out = null;
+  try {
+    if (storageMode === "idb") { const m = await req(tx("media").get(id)); if (m) out = { type: m.blob.type, name: m.name, url: URL.createObjectURL(m.blob) }; }
+    else if (storageMode === "ls") { const m = lsData.media[id]; if (m) out = { type: m.type, name: m.name, url: m.dataUrl }; }
+    else { const m = memMedia.get(id); if (m) out = { type: m.blob.type, name: m.name, url: URL.createObjectURL(m.blob) }; }
+  } catch (e) {}
+  if (out) mediaCache.set(id, out);
+  return out;
+}
+async function mediaDataURL(id) {
+  try {
+    if (storageMode === "idb") { const m = await req(tx("media").get(id)); return m ? { name: m.name, dataUrl: await blobToDataURL(m.blob) } : null; }
+    if (storageMode === "ls") { const m = lsData.media[id]; return m ? { name: m.name, dataUrl: m.dataUrl } : null; }
+    const m = memMedia.get(id); return m ? { name: m.name, dataUrl: await blobToDataURL(m.blob) } : null;
+  } catch (e) { return null; }
+}
+const mediaIdsOf = d => [].concat(...(d.events || []).map(e => e.media || []), (d.journal && d.journal.media) || []);
+async function gcMedia() {
+  try {
+    const keep = new Set(); (await allDays()).forEach(d => mediaIdsOf(d).forEach(i => keep.add(i)));
+    const old = Date.now() - 86400000;
+    if (storageMode === "idb") {
+      const all = await req(tx("media").getAll());
+      for (const m of all) if (!keep.has(m.id) && (m.at || 0) < old) await req(tx("media", "readwrite").delete(m.id));
+    } else if (storageMode === "ls") {
+      let ch = false; Object.keys(lsData.media).forEach(k => { if (!keep.has(k) && (lsData.media[k].at || 0) < old) { delete lsData.media[k]; ch = true; } });
+      if (ch) lsSave();
+    } else memMedia.forEach((v, k) => { if (!keep.has(k) && v.at < old) memMedia.delete(k); });
+  } catch (e) {}
+}
+async function clearAllData() {
+  if (storageMode === "idb") {
+    await new Promise((res, rej) => {
+      const t = db.transaction(["days", "media", "meta"], "readwrite");
+      t.objectStore("days").clear(); t.objectStore("media").clear(); t.objectStore("meta").delete("philosophy");
+      t.oncomplete = res; t.onerror = () => rej(t.error);
+    });
+  } else {
+    lsData.days = {}; lsData.media = {}; delete lsData.meta.philosophy; if (storageMode === "ls") lsSave();
+    Object.keys(memDays).forEach(k => delete memDays[k]); memMedia.clear(); delete memMeta.philosophy;
+  }
+  mediaCache.clear();
+}
+
+/* ======================================================================
+   状態・設定
+   ====================================================================== */
+const DEFAULT_SETTINGS = { morning: "07:00", bedtime: "23:00", theme: "auto", font: "16" };
+const state = { date: ymd(new Date()), day: null, settings: { ...DEFAULT_SETTINGS }, view: "today", prevView: "today",
+  philo: { text: "", month: "", history: [] }, recent: [], focusMin: null };
+const DEFAULT_CHIPS = ["仕事", "移動", "食事", "運動", "読書", "休憩", "家事", "勉強"];
+function resolvedTheme() {
+  const t = state.settings.theme;
+  if (t === "light" || t === "dark") return t;
+  try { return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch (_) { return "light"; }
+}
+function applyTheme() {
+  const th = resolvedTheme();
+  document.documentElement.dataset.theme = th;
+  document.documentElement.style.setProperty("--fs", (state.settings.font || "16") + "px");
+  const m = $("#metaTheme"); if (m) m.setAttribute("content", th === "dark" ? "#0f1117" : "#f5f0e6");
+}
+async function loadSettings() {
+  const s = await getMeta("settings");
+  state.settings = { ...DEFAULT_SETTINGS, ...(s || {}) };
+  if (!["light", "dark", "auto"].includes(state.settings.theme)) state.settings.theme = "auto";
+  applyTheme();
+  try {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const h = () => { if (state.settings.theme === "auto") applyTheme(); };
+    if (mq.addEventListener) mq.addEventListener("change", h); else if (mq.addListener) mq.addListener(h);
+  } catch (_) {}
+}
+async function saveSettings() { await setMeta("settings", state.settings); applyTheme(); }
+const emptyDay = date => ({ date, events: [], journal: { text: "", updatedAt: null, media: [] }, feedback: null, news: [] });
+async function loadDay() {
+  const d = await getDay(state.date);
+  state.day = d || emptyDay(state.date);
+  state.day.events = state.day.events || []; state.day.news = state.day.news || [];
+  state.day.journal = state.day.journal || { text: "", updatedAt: null, media: [] };
+  state.day.journal.media = state.day.journal.media || [];
+}
+const commit = () => putDay(state.day);
+async function loadRecent() {
+  const days = await allDays(), cnt = {};
+  days.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30).forEach(d => (d.events || []).forEach(e => { if (e.title) cnt[e.title] = (cnt[e.title] || 0) + 1; }));
+  state.recent = Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(x => x[0]).filter(t => !DEFAULT_CHIPS.includes(t)).slice(0, 4);
+}
+
+/* ======================================================================
+   UI部品：トースト・シート・音声プレイヤー・録音・カウントアップ
+   ====================================================================== */
+let toastTimer = null;
+function toast(msg, opt = {}) {
+  const t = $("#toast"); if (!t) return;
+  t.innerHTML = `<span>${esc(msg)}</span>` + (opt.action ? `<button type="button">${esc(opt.action)}</button>` : "");
+  const b = $("button", t);
+  if (b) b.addEventListener("click", () => { t.classList.remove("show"); try { if (opt.fn) opt.fn(); } catch (_) {} });
+  t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), opt.action ? 5200 : 2000);
+}
+let activeAudio = null;
+function stopAudio() { if (activeAudio) { try { activeAudio.pause(); } catch (_) {} activeAudio = null; } }
+const fmtSec = s => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
+function audioEl(url, label, onRemove) {
+  const d = document.createElement("div"); d.className = "aud";
+  d.innerHTML = `<button class="aud-b" type="button" aria-label="再生">${icon("play")}</button>
+    <div class="aud-t"><div class="aud-bar"><i></i></div><span class="aud-l">${esc(label || "音声")}</span></div>
+    <span class="aud-time num">0:00</span>${onRemove ? `<button class="rm" type="button" aria-label="削除">${icon("x", "s")}</button>` : ""}`;
+  const a = new Audio(); a.preload = "metadata"; a.src = url;
+  const btn = $(".aud-b", d), bar = $(".aud-bar i", d), tm = $(".aud-time", d);
+  const setIcon = p => { btn.innerHTML = icon(p ? "pause" : "play"); btn.setAttribute("aria-label", p ? "一時停止" : "再生"); };
+  a.addEventListener("loadedmetadata", () => { if (isFinite(a.duration)) tm.textContent = fmtSec(a.duration); });
+  a.addEventListener("timeupdate", () => {
+    if (isFinite(a.duration) && a.duration > 0) { bar.style.width = (a.currentTime / a.duration * 100) + "%"; tm.textContent = fmtSec(a.duration - a.currentTime); }
+    else tm.textContent = fmtSec(a.currentTime);
+  });
+  a.addEventListener("ended", () => { setIcon(false); bar.style.width = "0"; if (isFinite(a.duration)) tm.textContent = fmtSec(a.duration); });
+  a.addEventListener("pause", () => setIcon(false));
+  a.addEventListener("play", () => setIcon(true));
+  btn.addEventListener("click", () => {
+    if (a.paused) { if (activeAudio && activeAudio !== a) stopAudio(); activeAudio = a; const p = a.play(); if (p && p.catch) p.catch(() => toast("再生できませんでした")); }
+    else a.pause();
+  });
+  if (onRemove) $(".rm", d).addEventListener("click", () => { a.pause(); onRemove(); });
+  return d;
+}
+function lightbox(url) {
+  const lb = document.createElement("div"); lb.className = "lb"; lb.innerHTML = `<img alt="" src="${esc(url)}">`;
+  document.body.appendChild(lb); requestAnimationFrame(() => lb.classList.add("open"));
+  lb.addEventListener("click", () => { lb.classList.remove("open"); setTimeout(() => lb.remove(), 220); });
+}
+
+const sheets = [];
+function sheet(html, opt = {}) {
+  const back = document.createElement("div"); back.className = "backdrop";
+  back.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab-area"><div class="grab"></div></div>${html}</div>`;
+  document.body.appendChild(back); document.body.classList.add("noscroll");
+  const el = $(".sheet", back), ctl = { el, closed: false };
+  ctl.close = () => {
+    if (ctl.closed) return; ctl.closed = true;
+    stopAudio(); try { if (opt.onClose) opt.onClose(); } catch (_) {}
+    back.classList.remove("open"); el.style.transform = "";
+    const i = sheets.indexOf(ctl); if (i >= 0) sheets.splice(i, 1);
+    if (!sheets.length) document.body.classList.remove("noscroll");
+    setTimeout(() => back.remove(), reduced() ? 0 : 340);
+  };
+  sheets.push(ctl);
+  requestAnimationFrame(() => requestAnimationFrame(() => back.classList.add("open")));
+  back.addEventListener("pointerdown", e => { ctl._bd = e.target === back; });
+  back.addEventListener("click", e => { if (e.target === back && ctl._bd) ctl.close(); ctl._bd = false; });
+  $$("[data-close]", el).forEach(b => b.addEventListener("click", ctl.close));
+  const ga = $(".grab-area", el); let y0 = null, dy = 0;
+  ga.addEventListener("pointerdown", e => { y0 = e.clientY; dy = 0; el.style.transition = "none"; try { ga.setPointerCapture(e.pointerId); } catch (_) {} });
+  ga.addEventListener("pointermove", e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); el.style.transform = `translateY(${dy}px)`; });
+  const end = () => { if (y0 == null) return; y0 = null; el.style.transition = ""; if (dy > 90) ctl.close(); else el.style.transform = ""; };
+  ga.addEventListener("pointerup", end); ga.addEventListener("pointercancel", end);
+  return ctl;
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && sheets.length) sheets[sheets.length - 1].close(); });
+
+function confirmSheet({ title, body, ok = "OK", cancel = "キャンセル", danger = false }) {
+  return new Promise(res => {
+    let done = false;
+    const s = sheet(`<div class="sheet-h"><h2>${esc(title)}</h2></div>
+      <p class="small muted" style="margin:-4px 0 20px;line-height:1.8">${esc(body)}</p>
+      <button class="btn ${danger ? "danger" : "primary"}" data-ok>${esc(ok)}</button>
+      <button class="btn plain" data-close style="margin-top:10px">${esc(cancel)}</button>`, { onClose: () => { if (!done) { done = true; res(false); } } });
+    $("[data-ok]", s.el).addEventListener("click", () => { done = true; res(true); s.close(); });
+  });
+}
+
+const Rec = {
+  r: null, stream: null, chunks: [], tick: null, t0: 0,
+  supported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); },
+  get active() { return !!(this.r && this.r.state === "recording"); },
+  async start(onTick) {
+    if (!this.supported()) throw new Error("unsupported");
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    this.stream = stream; this.chunks = [];
+    const r = new MediaRecorder(stream);
+    r.ondataavailable = e => { if (e.data && e.data.size) this.chunks.push(e.data); };
+    r.start(); this.r = r; this.t0 = Date.now();
+    this.tick = setInterval(() => { if (onTick) onTick(Math.floor((Date.now() - this.t0) / 1000)); }, 500);
+    if (onTick) onTick(0);
+  },
+  stop() {
+    return new Promise(res => {
+      const r = this.r; clearInterval(this.tick);
+      if (!r || r.state !== "recording") { this.cleanup(); res(null); return; }
+      r.onstop = () => { const blob = new Blob(this.chunks, { type: r.mimeType || "audio/webm" }); this.cleanup(); res(blob.size > 400 ? blob : null); };
+      try { r.stop(); } catch (_) { this.cleanup(); res(null); }
+    });
+  },
+  cleanup() { try { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); } catch (_) {} this.stream = null; this.r = null; clearInterval(this.tick); },
+  cancel() { if (this.r) { this.r.onstop = null; try { this.r.stop(); } catch (_) {} } this.cleanup(); },
+};
+const recName = () => "録音 " + fmtClock(Date.now());
+
+function countTo(el, to, fmt) {
+  if (!el) return;
+  const from = typeof el._v === "number" ? el._v : 0; el._v = to;
+  cancelAnimationFrame(el._raf);
+  if (reduced() || from === to) { el.innerHTML = fmt(to); return; }
+  const t0 = performance.now(), dur = 520;
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.innerHTML = fmt(Math.round(from + (to - from) * e));
+    if (p < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+const fmtHM = m => { const h = Math.floor(m / 60), mm = m % 60; return (h ? `<span class="num">${h}</span><small>時間</small>` : "") + `<span class="num">${mm}</span><small>分</small>`; };
+
+/* ======================================================================
+   画面切替・ヘッダー
+   ====================================================================== */
+const TITLES = { today: "今日", journal: "日記", news: "ニュース", philosophy: "哲学", search: "検索", settings: "設定" };
+const TABS = [["today", "clock"], ["journal", "book"], ["news", "news"], ["philosophy", "bulb"]];
+const DATE_VIEWS = ["today", "journal", "news"];
+
+function buildChrome() {
+  $("#btnSearch").innerHTML = icon("search"); $("#btnSettings").innerHTML = icon("sliders");
+  $("#backBtn").innerHTML = icon("left"); $("#btnPrev").innerHTML = icon("left"); $("#btnNext").innerHTML = icon("right");
+  $("#fab").innerHTML = icon("plus");
+  $("#planTomorrow").innerHTML = icon("cal", "s") + "明日の予定";
+  $("#addPlan").innerHTML = icon("plus", "s") + "予定を追加";
+  $("#tabs").innerHTML = TABS.map(([v, ic]) => `<button class="tab" data-act="tab" data-view="${v}" aria-selected="false">${icon(ic)}<span>${TITLES[v]}</span></button>`).join("");
+}
+function renderHeader() {
+  const v = state.view, sub = v === "search" || v === "settings";
+  $("#title").textContent = TITLES[v];
+  $("#backBtn").hidden = !sub;
+  $("#btnSearch").hidden = v === "search"; $("#btnSettings").hidden = v === "settings";
+  $("#daynav").hidden = !DATE_VIEWS.includes(v);
+  $("#fab").hidden = v !== "today";
+  $$(".tab").forEach(b => b.setAttribute("aria-selected", String(!sub && b.dataset.view === v)));
+  const d = parseYmd(state.date), td = isToday();
+  const diff = Math.round((d - parseYmd(ymd(new Date()))) / 86400000);
+  $("#dnDate").textContent = `${d.getMonth() + 1}月${d.getDate()}日`;
+  const rel = td ? "今日" : diff === 1 ? "明日" : diff === -1 ? "昨日" : diff > 0 ? `${diff}日後` : `${-diff}日前`;
+  $("#dnSub").textContent = `${WD[d.getDay()]}曜日 ・ ${rel}${d.getFullYear() !== new Date().getFullYear() ? " ・ " + d.getFullYear() + "年" : ""}`;
+  $("#todayBtn").hidden = td;
+  updateTabDots();
+}
+function updateTabDots() {
+  if (!state.day) return;
+  const n = nowMin(), td = isToday();
+  const bed = td && !state.day.feedback && (n >= toMin(state.settings.bedtime) || n < 4 * 60);
+  const morn = td && !(state.day.news || []).length && n >= toMin(state.settings.morning) && n < 12 * 60;
+  const set = (v, on) => {
+    const b = $(`.tab[data-view="${v}"]`); if (!b) return;
+    let d = $(".dot", b);
+    if (on && !d) { d = document.createElement("i"); d.className = "dot"; b.appendChild(d); } else if (!on && d) d.remove();
+  };
+  set("journal", bed); set("news", morn);
+}
+async function switchView(v, opt = {}) {
+  if (v === state.view && !opt.force) return;
+  await flushJournal();
+  if (Rec.active && state.view === "journal") journalRecStop(true);
+  if (recognizing && recog) { try { recog.stop(); } catch (_) {} }
+  if ((v === "search" || v === "settings") && state.view !== "search" && state.view !== "settings") state.prevView = state.view;
+  state.view = v;
+  $$(".view").forEach(s => { s.hidden = s.id !== "view-" + v; s.classList.remove("enter"); });
+  const sec = $("#view-" + v); void sec.offsetWidth; sec.classList.add("enter");
+  renderHeader();
+  await renderView(v);
+  if (v === "today") setTimeout(scrollToFocus, 30); else window.scrollTo({ top: 0 });
+  if (v === "search") { const i = $("#sInput"); if (i && !i.value) { try { i.focus({ preventScroll: true }); } catch (_) {} } }
+}
+async function renderView(v) {
+  if (v === "today") await renderToday();
+  else if (v === "journal") renderJournal();
+  else if (v === "news") renderNews();
+  else if (v === "philosophy") renderPhilosophy();
+  else if (v === "search") renderSearch();
+  else if (v === "settings") renderSettings();
+}
+async function goDay(date, view, focusMin) {
+  await flushJournal();
+  state.date = date; state.focusMin = focusMin == null ? null : focusMin;
+  await loadDay();
+  if (view && view !== state.view) await switchView(view, { force: true });
+  else { renderHeader(); await renderView(state.view); if (state.view === "today") setTimeout(scrollToFocus, 30); else window.scrollTo({ top: 0 }); }
+}
+const shiftDay = n => goDay(ymd(addDays(parseYmd(state.date), n)));
+
+/* ======================================================================
+   今日：直近7日バー・集計・タイムライン
+   ====================================================================== */
+const CATS = [
+  ["仕事", ["仕事", "会議", "資料", "メール", "作業", "打ち合わせ", "mtg", "開発", "出社"]],
+  ["移動", ["移動", "通勤", "電車", "運転", "バス", "歩"]],
+  ["食事", ["食事", "ごはん", "ご飯", "朝食", "昼食", "夕食", "ランチ", "料理"]],
+  ["運動", ["運動", "ジム", "ラン", "散歩", "筋トレ", "ストレッチ"]],
+  ["読書", ["読書", "本", "読む"]],
+  ["休憩", ["休憩", "休み", "昼寝", "お茶", "コーヒー", "入浴", "風呂"]],
+  ["家事", ["家事", "掃除", "洗濯", "買い物", "片付"]],
+  ["勉強", ["勉強", "学習", "講座", "宿題", "語学"]],
+];
+function catIndex(title) {
+  const t = String(title || "").toLowerCase();
+  for (let i = 0; i < CATS.length; i++) if (CATS[i][1].some(k => t.includes(k.toLowerCase()))) return i;
+  return 8;
+}
+const catName = i => i < 8 ? CATS[i][0] : "その他";
+
+async function renderWeek() {
+  const box = $("#weekCard"); if (!box) return;
+  const today = new Date();
+  const dates = Array.from({ length: 7 }, (_, i) => ymd(addDays(today, i - 6)));
+  const days = await Promise.all(dates.map(d => d === state.date && state.day ? Promise.resolve(state.day) : getDay(d)));
+  const per = days.map(d => { const c = Array(9).fill(0); ((d && d.events) || []).filter(e => e.kind !== "plan").forEach(e => { c[catIndex(e.title)] += evDur(e); }); return c; });
+  const totals = per.map(c => c.reduce((a, b) => a + b, 0));
+  const week = totals.reduce((a, b) => a + b, 0);
+  const catTot = Array(9).fill(0); per.forEach(c => c.forEach((v, i) => { catTot[i] += v; }));
+  const maxDay = Math.max(480, ...totals);
+  const cols = dates.map((dt, i) => {
+    const p = parseYmd(dt);
+    const segs = per[i].map((v, k) => v ? `<i style="height:${(v / maxDay * 100).toFixed(2)}%;background:var(--c${k});animation-delay:${i * 40}ms"></i>` : "").join("");
+    return `<button class="wk-col ${dt === state.date ? "sel" : ""}" data-act="goday" data-date="${dt}" aria-label="${p.getMonth() + 1}月${p.getDate()}日 ${fmtDur(totals[i])}"><div class="wk-bar">${segs}</div><span>${WD[p.getDay()]}</span></button>`;
+  }).join("");
+  const order = catTot.map((v, i) => [i, v]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const comp = order.map(([i, v]) => `<i style="width:${(v / week * 100).toFixed(2)}%;background:var(--c${i})"></i>`).join("");
+  const leg = order.slice(0, 4).map(([i, v]) => `<span><em style="background:var(--c${i})"></em>${catName(i)} <b class="num">${fmtDur(v)}</b></span>`).join("");
+  const h = Math.floor(week / 60), m = week % 60;
+  box.innerHTML = `<div class="label">直近7日の時間配分</div>
+    <div class="wk-total">${week ? `<span class="num">${h}</span><small>時間</small>${m ? `<span class="num">${m}</span><small>分</small>` : ""}` : `<span class="num" style="color:var(--muted)">0</span><small>分</small>`}</div>
+    <div class="wk-cols">${cols}</div>
+    ${week ? `<div class="wk-comp">${comp}</div><div class="wk-leg">${leg}</div>` : `<p class="small muted" style="margin-top:12px">記録すると、ここに7日分の使い方が出ます。</p>`}`;
+}
+
+function layoutEvents(events) {
+  const MINV = 26;
+  const evs = events.map(e => ({ ...e })).sort((a, b) => toMin(a.start) - toMin(b.start) || toMin(a.end) - toMin(b.end));
+  let cluster = [], laneEnds = [], clusterEnd = -1;
+  const fin = () => { const cols = Math.max(1, laneEnds.length); cluster.forEach(it => { it.ev.cols = cols; it.ev.lane = it.lane; }); cluster = []; laneEnds = []; clusterEnd = -1; };
+  evs.forEach(ev => {
+    const s = toMin(ev.start), e = Math.max(s + MINV, toMin(ev.end));
+    if (cluster.length && s >= clusterEnd) fin();
+    let lane = laneEnds.findIndex(end => end <= s);
+    if (lane === -1) { lane = laneEnds.length; laneEnds.push(e); } else laneEnds[lane] = e;
+    clusterEnd = Math.max(clusterEnd, e); cluster.push({ ev, lane });
+  });
+  fin(); return evs;
+}
+const HOUR = 64;
+function renderTimeline() {
+  const grid = $("#tlGrid"); grid.style.height = (24 * HOUR) + "px";
+  let h = "";
+  for (let i = 0; i < 24; i++) h += `<div class="tl-h" style="top:${i * HOUR}px"><span>${i}:00</span><i></i></div>`;
+  const evs = layoutEvents(state.day.events);
+  let t = "";
+  evs.forEach((ev, idx) => {
+    const s = toMin(ev.start), e = Math.max(s + 10, toMin(ev.end));
+    const top = s / 60 * HOUR, hgt = Math.max(28, (e - s) / 60 * HOUR - 2), w = 100 / ev.cols;
+    const nm = (ev.media || []).length;
+    const meta = `${ev.start}–${ev.end}${nm ? ` ${icon("camera")}${nm}` : ""}`;
+    const body = hgt < 46
+      ? `<span class="ev-t" style="line-height:1.55">${esc(ev.title || "(無題)")} <span class="muted num" style="font-weight:500;font-size:.72rem">${ev.start}</span></span>`
+      : `<span class="ev-t">${esc(ev.title || "(無題)")}</span><span class="ev-m">${meta}</span>`;
+    t += `<button type="button" class="ev ${ev.kind === "plan" ? "plan" : "actual"}" data-act="event" data-id="${esc(ev.id)}" style="top:${top}px;height:${hgt}px;left:${(ev.lane * w).toFixed(2)}%;width:calc(${w.toFixed(2)}% - 4px);animation-delay:${Math.min(idx, 12) * 30}ms">${body}</button>`;
+  });
+  grid.innerHTML = h + `<div class="tl-track" id="tlTrack">${t}</div>`;
+  updateNowLine();
+  const actual = state.day.events.filter(e => e.kind !== "plan"), plans = state.day.events.filter(e => e.kind === "plan");
+  const total = actual.reduce((a, e) => a + evDur(e), 0);
+  const st = $("#stats");
+  if (!st.firstChild) st.innerHTML = `<div class="stat"><div class="v" id="stC"></div><div class="label">記録</div></div><div class="stat"><div class="v" id="stT"></div><div class="label">合計時間</div></div><div class="stat"><div class="v" id="stP"></div><div class="label">予定</div></div>`;
+  countTo($("#stC"), actual.length, n => `<span class="num">${n}</span><small>件</small>`);
+  countTo($("#stT"), total, fmtHM);
+  countTo($("#stP"), plans.length, n => `<span class="num">${n}</span><small>件</small>`);
+  const em = $("#todayEmpty");
+  em.hidden = state.day.events.length > 0;
+  if (!em.hidden) {
+    const c = COPY.empty.today;
+    em.innerHTML = `<div class="ico">${icon("pen", "l")}</div><h3>${esc(c.t)}</h3>${c.d ? `<p>${esc(c.d)}</p>` : ""}<button class="btn primary" data-act="new">${icon("plus", "s")}${esc(c.cta)}</button>`;
+  }
+}
+function updateNowLine() {
+  const tr = $("#tlTrack"); if (!tr) return;
+  let l = $(".nowline", tr);
+  if (!isToday()) { if (l) l.remove(); return; }
+  if (!l) { l = document.createElement("div"); l.className = "nowline"; l.innerHTML = "<b class='num'></b>"; tr.appendChild(l); }
+  l.style.top = (nowMin() / 60 * HOUR) + "px"; $("b", l).textContent = toHHMM(nowMin());
+}
+function scrollToFocus() {
+  const tl = $("#tlGrid"); if (!tl || state.view !== "today") return;
+  let target;
+  if (state.focusMin != null) target = state.focusMin;
+  else if (isToday()) target = nowMin();
+  else { const f = state.day.events.slice().sort((a, b) => toMin(a.start) - toMin(b.start))[0]; target = f ? toMin(f.start) : 8 * 60; }
+  state.focusMin = null;
+  const y = tl.getBoundingClientRect().top + window.scrollY + target / 60 * HOUR - 220;
+  window.scrollTo({ top: Math.max(0, y) });
+}
+async function renderToday() { renderTimeline(); renderBanners(); await renderWeek(); }
+const refreshToday = () => { renderTimeline(); renderBanners(); updateTabDots(); return renderWeek(); };
+
+function banner(ico, html, action, act, cls = "") {
+  return `<div class="banner ${cls}"><div class="bi">${icon(ico)}</div><div class="bt">${html}</div>${action ? `<button class="btn soft sm" data-act="${act}">${esc(action)}</button>` : ""}</div>`;
+}
+let lsNoteHidden = false;
+function renderBanners() {
+  const box = $("#banners"); let h = "";
+  if (storageMode === "mem") h += banner("alert", "<b>この画面では保存できません</b>閉じると消えます。ファイルをSafariかChromeで開いてください。", "", "", "warn");
+  else if (storageMode === "ls" && !lsNoteHidden) h += `<div class="banner warn"><div class="bi">${icon("alert")}</div><div class="bt"><b>保存できる量に限りがあります</b>写真は縮小して保存します（1枚3MBまで）。</div><button class="x" data-act="hide-ls" aria-label="閉じる">${icon("x", "s")}</button></div>`;
+  if (isToday()) {
+    const n = nowMin();
+    if (n >= toMin(state.settings.morning) && n < 12 * 60 && !(state.day.news || []).length)
+      h += banner("sun", `<b>${esc(COPY.bannerMorning[0])}</b>${esc(COPY.bannerMorning[1])}`, COPY.bannerMorning[2], "go-news");
+    if ((n >= toMin(state.settings.bedtime) || n < 4 * 60) && !state.day.feedback)
+      h += banner("moon", `<b>${esc(COPY.bannerBedtime[0])}</b>${esc(COPY.bannerBedtime[1])}`, COPY.bannerBedtime[2], "bed-feedback");
+  }
+  box.innerHTML = h;
+}
+
+/* 空き時間タップ → その時刻から記録 */
+function onGridTap(e) {
+  if (e.target.closest(".ev")) return;
+  const grid = $("#tlGrid"), r = grid.getBoundingClientRect();
+  const y = e.clientY - r.top;
+  const start = Math.max(0, Math.min(23 * 60 + 45, Math.floor(y / HOUR * 60 / 15) * 15));
+  const track = $("#tlTrack"); $$(".slot", track).forEach(x => x.remove());
+  const g = document.createElement("div"); g.className = "slot num";
+  g.style.top = (start / 60 * HOUR) + "px"; g.innerHTML = `${icon("plus", "s")}${toHHMM(start)} から記録`;
+  track.appendChild(g); buzz();
+  setTimeout(() => openEventSheet(null, toHHMM(start), null, () => g.remove()), 140);
+}
+
+/* ======================================================================
+   記録シート
+   ====================================================================== */
+let sheetMedia = [];
+async function openEventSheet(ev, presetStart, presetKind, onDone) {
+  sheetMedia = [];
+  for (const id of ((ev && ev.media) || [])) {
+    const m = await getMedia(id); if (!m) continue;
+    sheetMedia.push({ id, existing: true, kind: (m.type || "").startsWith("image/") ? "photo" : "audio", name: m.name, url: m.url });
+  }
+  const isNew = !ev;
+  const start = ev ? ev.start : presetStart || toHHMM(Math.floor(nowMin() / 5) * 5);
+  const end = ev ? ev.end : toHHMM(Math.min(23 * 60 + 55, toMin(start) + 60));
+  let kindVal = ev ? ev.kind || "actual" : presetKind || (!isToday() && state.date > ymd(new Date()) ? "plan" : "actual");
+  const chips = [...state.recent, ...DEFAULT_CHIPS];
+  const s = sheet(`
+    <div class="sheet-h"><h2>${isNew ? "記録する" : "記録を編集"}</h2><button class="ib" data-close aria-label="閉じる">${icon("x")}</button></div>
+    <div class="field"><div class="seg" id="segKind" role="group" aria-label="種類">
+      <button type="button" data-k="actual" aria-pressed="${kindVal === "actual"}">記録（したこと）</button>
+      <button type="button" data-k="plan" aria-pressed="${kindVal === "plan"}">予定（これから）</button></div></div>
+    <div class="field"><label for="fTitle">なにをした？</label>
+      <input class="inp big" type="text" id="fTitle" placeholder="例：資料づくり、散歩、会議" value="${esc(ev ? ev.title : "")}" autocomplete="off" enterkeyhint="done">
+      <div class="chips scroll" style="margin-top:4px">${chips.map(t => `<button type="button" class="chip" data-quick="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>
+    <div class="row"><div class="field"><label for="fStart">開始</label><input class="inp" type="time" id="fStart" value="${start}"></div>
+      <div class="field"><label for="fEnd">終了</label><input class="inp" type="time" id="fEnd" value="${end}"></div></div>
+    <div class="chips" style="margin:-4px 0 16px"><span class="label" style="align-self:center">長さ</span>
+      ${[15, 30, 60, 90].map(n => `<button type="button" class="chip" data-dur="${n}" style="height:36px;padding:0 13px">${n >= 60 ? (n / 60) + "時間" : n + "分"}</button>`).join("")}</div>
+    <div class="field"><label for="fMemo">メモ（任意）</label><textarea id="fMemo" placeholder="気づいたこと、ひとこと">${esc(ev ? ev.memo || "" : "")}</textarea></div>
+    <div class="field"><label>写真・音声</label>
+      <div class="chips"><button type="button" class="chip" id="addPhoto">${icon("camera", "s")}写真を追加</button>
+        <button type="button" class="chip" id="addAudioFile">${icon("wave", "s")}音声ファイルを添付</button>
+        <button type="button" class="chip" id="recBtn">${icon("mic", "s")}<span>録音する</span></button></div>
+      <input type="file" id="photoInput" accept="image/*" multiple hidden><input type="file" id="audioInput" accept="audio/*" hidden>
+      <div id="mediaList"></div></div>
+    <div class="err" id="fErr" aria-live="polite"></div>
+    <button class="btn primary" id="saveBtn">保存する</button>
+    ${isNew ? "" : `<button class="btn danger" id="delBtn" style="margin-top:10px">${icon("trash", "s")}記録を削除</button>`}`,
+    { onClose: () => { Rec.cancel(); if (onDone) onDone(); } });
+  const root = s.el, q = x => $(x, root);
+  $$("#segKind button", root).forEach(b => b.addEventListener("click", () => { kindVal = b.dataset.k; $$("#segKind button", root).forEach(x => x.setAttribute("aria-pressed", String(x === b))); }));
+  const title = q("#fTitle");
+  const markChip = () => $$("[data-quick]", root).forEach(c => c.classList.toggle("on", c.dataset.quick === title.value.trim()));
+  $$("[data-quick]", root).forEach(b => b.addEventListener("click", () => { title.value = b.dataset.quick; markChip(); buzz(); }));
+  title.addEventListener("input", markChip); markChip();
+  $$("[data-dur]", root).forEach(b => b.addEventListener("click", () => {
+    const st = q("#fStart").value; if (!st) return;
+    q("#fEnd").value = toHHMM(Math.min(23 * 60 + 59, toMin(st) + Number(b.dataset.dur)));
+    $$("[data-dur]", root).forEach(x => x.classList.toggle("on", x === b));
+  }));
+  q("#addPhoto").addEventListener("click", () => q("#photoInput").click());
+  q("#photoInput").addEventListener("change", e => {
+    Array.from(e.target.files || []).forEach(f => sheetMedia.push({ kind: "photo", blob: f, name: f.name, url: URL.createObjectURL(f) }));
+    e.target.value = ""; renderMediaList(root);
+  });
+  q("#addAudioFile").addEventListener("click", () => q("#audioInput").click());
+  q("#audioInput").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) sheetMedia.push({ kind: "audio", blob: f, name: f.name, url: URL.createObjectURL(f) });
+    e.target.value = ""; renderMediaList(root);
+  });
+  const recBtn = q("#recBtn");
+  recBtn.addEventListener("click", async () => {
+    if (Rec.active) {
+      const blob = await Rec.stop();
+      recBtn.classList.remove("rec"); recBtn.innerHTML = `${icon("mic", "s")}<span>録音する</span>`;
+      if (blob) { sheetMedia.push({ kind: "audio", blob, name: recName(), url: URL.createObjectURL(blob) }); renderMediaList(root); toast("録音を添付しました"); }
+      return;
+    }
+    try {
+      await Rec.start(sec => { recBtn.innerHTML = `<i></i><span>録音を止める ${fmtSec(sec)}</span>`; });
+      recBtn.classList.add("rec");
+    } catch (e) { toast(Rec.supported() ? "マイクを使えませんでした。音声ファイルを添付できます" : "この環境では録音できません。音声ファイルを添付できます"); }
+  });
+  q("#saveBtn").addEventListener("click", async () => {
+    const err = q("#fErr"), btn = q("#saveBtn");
+    const fail = (m, el) => { err.textContent = m; if (el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); try { el.focus(); } catch (_) {} } buzz(); };
+    const ttl = title.value.trim(), st = q("#fStart").value, en = q("#fEnd").value;
+    if (!ttl) return fail("なにをしたかを入れてください", title);
+    if (!st || !en) return fail("開始と終了の時刻を入れてください", q("#fStart"));
+    const sm = toMin(st), em = toMin(en);
+    if (em <= sm) return fail("終了は開始より後にしてください", q("#fEnd"));
+    err.textContent = ""; btn.disabled = true; btn.textContent = "保存しています…";
+    if (Rec.active) { const blob = await Rec.stop(); if (blob) sheetMedia.push({ kind: "audio", blob, name: recName(), url: URL.createObjectURL(blob) }); }
+    const ids = [];
+    for (const m of sheetMedia) { if (m.existing) { ids.push(m.id); continue; } const id = await putMedia(m.blob, m.name); if (id) ids.push(id); }
+    const obj = { id: ev ? ev.id : uid(), title: ttl, memo: q("#fMemo").value.trim(), start: toHHMM(sm), end: toHHMM(em), kind: kindVal, media: ids };
+    if (ev) { const i = state.day.events.findIndex(x => x.id === ev.id); if (i >= 0) state.day.events[i] = obj; else state.day.events.push(obj); }
+    else state.day.events.push(obj);
+    await commit(); loadRecent();
+    s.close(); buzz(); state.focusMin = null;
+    refreshToday(); toast(isNew ? "記録しました" : "更新しました");
+  });
+  if (!isNew) q("#delBtn").addEventListener("click", () => { s.close(); deleteEvent(ev); });
+  renderMediaList(root);
+  if (isNew) setTimeout(() => { try { title.focus({ preventScroll: true }); } catch (_) {} }, 380);
+}
+async function deleteEvent(ev) {
+  const i = state.day.events.findIndex(x => x.id === ev.id); if (i < 0) return;
+  const day = state.day, [removed] = day.events.splice(i, 1); await putDay(day);
+  refreshToday();
+  toast("削除しました", { action: "元に戻す", fn: async () => {
+    day.events.push(removed); await putDay(day);
+    if (state.day && state.day.date === day.date) { state.day = day; refreshToday(); }
+  } });
+}
+function renderMediaList(root) {
+  const box = $("#mediaList", root); if (!box) return;
+  box.innerHTML = "";
+  const photos = sheetMedia.filter(m => m.kind === "photo");
+  if (photos.length) {
+    const th = document.createElement("div"); th.className = "thumbs";
+    photos.forEach(m => {
+      const d = document.createElement("div"); d.className = "thumb";
+      d.innerHTML = `<img src="${esc(m.url || "")}" alt=""><button type="button" class="x" aria-label="削除">${icon("x")}</button>`;
+      $(".x", d).addEventListener("click", () => { sheetMedia.splice(sheetMedia.indexOf(m), 1); renderMediaList(root); });
+      th.appendChild(d);
+    });
+    box.appendChild(th);
+  }
+  sheetMedia.filter(m => m.kind === "audio").forEach(m => box.appendChild(audioEl(m.url, m.name, () => { sheetMedia.splice(sheetMedia.indexOf(m), 1); renderMediaList(root); })));
+}
+async function openDetail(ev) {
+  const imgs = [], auds = [];
+  for (const id of (ev.media || [])) {
+    const m = await getMedia(id); if (!m) continue;
+    if ((m.type || "").startsWith("image/")) imgs.push(m); else auds.push(m);
+  }
+  const s = sheet(`
+    <div class="sheet-h"><h2>${esc(ev.title || "(無題)")}</h2><button class="ib" data-close aria-label="閉じる">${icon("x")}</button></div>
+    <div class="detail-meta"><span class="tag ${ev.kind === "plan" ? "plan" : ""}">${ev.kind === "plan" ? "予定" : "記録"}</span>
+      <span class="small muted num">${ev.start} – ${ev.end} ・ ${fmtDur(evDur(ev))}</span></div>
+    ${ev.memo ? `<p style="white-space:pre-wrap;line-height:1.85;margin-bottom:16px">${esc(ev.memo)}</p>` : `<p class="small muted" style="margin-bottom:16px">メモはありません。</p>`}
+    ${imgs.length ? `<div class="media-grid" id="dImgs" style="margin-bottom:6px">${imgs.map((m, i) => `<button type="button" data-i="${i}"><img src="${esc(m.url)}" alt="添付写真"></button>`).join("")}</div>` : ""}
+    <div id="dAud"></div>
+    <div class="btn-row" style="margin-top:18px"><button class="btn plain" id="dEdit">${icon("edit", "s")}編集する</button><button class="btn danger" id="dDel">${icon("trash", "s")}記録を削除</button></div>`);
+  auds.forEach(m => $("#dAud", s.el).appendChild(audioEl(m.url, m.name)));
+  $$("#dImgs button", s.el).forEach(b => b.addEventListener("click", () => lightbox(imgs[Number(b.dataset.i)].url)));
+  $("#dEdit", s.el).addEventListener("click", () => { s.close(); setTimeout(() => openEventSheet(ev), 180); });
+  $("#dDel", s.el).addEventListener("click", () => { s.close(); deleteEvent(ev); });
+}
+
+/* ======================================================================
+   ジャーナル
+   ====================================================================== */
+let journalTimer = null, journalDirty = false, recog = null, recognizing = false, journalMode = "sr";
+const JPROMPTS = ["今日いちばん印象に残ったこと", "うまくいったこと", "気になっていること", "明日に持ち越すこと"];
+const SRClass = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+function renderJournal() {
+  const j = state.day.journal, box = $("#journalBox");
+  if (!SRClass()) journalMode = "rec";
+  const canVoice = !!SRClass() || Rec.supported();
+  const vlabel = journalMode === "sr" ? "声で入力" : "録音を添付";
+  box.innerHTML = `
+    <div class="paper"><textarea id="jText" aria-label="日記" placeholder="${esc(COPY.empty.journal.t)}&#10;${esc(COPY.empty.journal.d)}&#10;&#10;書きながら、自動で保存されます。">${esc(j.text || "")}</textarea>
+      <div class="jmeta"><span class="num" id="jCount"></span><span class="saved" id="jSaved">${icon("check")}<span></span></span></div></div>
+    <div class="chips scroll" id="jPrompts" ${j.text ? "hidden" : ""}>${JPROMPTS.map(p => `<button type="button" class="chip" data-act="prompt" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>
+    <div class="jtools">${canVoice ? `<button type="button" class="mic" id="micBtn" data-act="mic">${icon("mic", "s")}<span id="micLabel">${vlabel}</span></button>` : `<span class="small muted">この環境では音声入力を使えません。キーボードで書けます。</span>`}</div>
+    <div id="jAud"></div>
+    <div class="card" id="fbCard"></div>`;
+  const ta = $("#jText"); autoGrow(ta); updateJCount();
+  if (j.updatedAt) markSaved(j.updatedAt);
+  ta.addEventListener("input", () => { autoGrow(ta); updateJCount(); journalDirty = true; const p = $("#jPrompts"); if (p) p.hidden = !!ta.value; clearTimeout(journalTimer); journalTimer = setTimeout(flushJournal, 600); });
+  ta.addEventListener("blur", flushJournal);
+  renderJournalAudio(); renderFeedback();
+}
+function autoGrow(ta) { ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight + 2, Math.round(window.innerHeight * 0.34)) + "px"; }
+function updateJCount() { const t = $("#jText"), c = $("#jCount"); if (t && c) c.textContent = `${t.value.length.toLocaleString()}文字`; }
+function markSaved(ts) { const s = $("#jSaved"); if (!s) return; $("span", s).textContent = "保存済み " + fmtClock(ts); s.classList.add("on"); }
+async function flushJournal() {
+  clearTimeout(journalTimer);
+  const ta = $("#jText"); if (!journalDirty || !ta || !state.day) return;
+  journalDirty = false;
+  state.day.journal = { ...state.day.journal, text: ta.value, updatedAt: Date.now() };
+  await commit(); markSaved(state.day.journal.updatedAt); renderFeedback();
+}
+function renderJournalAudio() {
+  const box = $("#jAud"); if (!box) return; box.innerHTML = "";
+  (state.day.journal.media || []).forEach(async id => {
+    const m = await getMedia(id); if (!m) return;
+    box.appendChild(audioEl(m.url, m.name, async () => { state.day.journal.media = state.day.journal.media.filter(x => x !== id); await commit(); renderJournalAudio(); }));
+  });
+}
+async function journalRecStop(discard) {
+  const btn = $("#micBtn"), blob = discard ? (Rec.cancel(), null) : await Rec.stop();
+  if (btn) { btn.classList.remove("rec"); const l = $("#micLabel"); if (l) l.textContent = "録音を添付"; }
+  if (blob) {
+    const id = await putMedia(blob, recName());
+    if (id) { state.day.journal.media = [...(state.day.journal.media || []), id]; await commit(); renderJournalAudio(); toast("録音を添付しました"); }
+  }
+}
+function micToggle() {
+  const ta = $("#jText"); if (!ta) return;
+  const SR = SRClass();
+  if (journalMode === "rec" || !SR) {
+    if (Rec.active) { journalRecStop(false); return; }
+    Rec.start(sec => { const l = $("#micLabel"); if (l) l.textContent = `入力を止める ${fmtSec(sec)}`; })
+      .then(() => { const b = $("#micBtn"); if (b) b.classList.add("rec"); })
+      .catch(() => toast(Rec.supported() ? "マイクを使えませんでした" : "この環境では録音できません"));
+    return;
+  }
+  if (recognizing && recog) { try { recog.stop(); } catch (_) {} return; }
+  try {
+    recog = new SR(); recog.lang = "ja-JP"; recog.continuous = true; recog.interimResults = false;
+    recog.onresult = e => {
+      for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) ta.value += (ta.value && !/\s$/.test(ta.value) ? " " : "") + e.results[i][0].transcript;
+      ta.dispatchEvent(new Event("input"));
+    };
+    recog.onend = () => { recognizing = false; const b = $("#micBtn"); if (b) b.classList.remove("rec"); const l = $("#micLabel"); if (l) l.textContent = journalMode === "sr" ? "声で入力" : "録音を添付"; flushJournal(); };
+    recog.onerror = ev => {
+      if (ev && ev.error === "no-speech") return;
+      if (ev && ["not-allowed", "service-not-allowed", "audio-capture", "network", "language-not-supported"].includes(ev.error)) {
+        if (Rec.supported()) { journalMode = "rec"; toast("声での入力は使えませんでした。録音を添付できます"); const l = $("#micLabel"); if (l) l.textContent = "録音を添付"; }
+        else toast("声での入力は使えませんでした");
+      } else toast("音声入力を止めました");
+    };
+    recog.start(); recognizing = true; $("#micBtn").classList.add("rec"); $("#micLabel").textContent = "入力を止める";
+  } catch (_) { toast("音声入力を始められませんでした"); }
+}
+
+/* 夜の振り返り（その日の記録とジャーナルから3〜5行） */
+function buildFeedback(day) {
+  const actual = (day.events || []).filter(e => e.kind !== "plan");
+  const jtext = ((day.journal && day.journal.text) || "").trim();
+  if (!actual.length && !jtext) return [];
+  const bucket = m => m < 12 * 60 ? "午前" : m < 16 * 60 ? "午後" : m < 19 * 60 ? "夕方" : "夜";
+  const NUM = n => String.fromCharCode(48 + n);
+  const L = [];
+  if (actual.length) {
+    const by = new Map();
+    actual.forEach(e => {
+      const k = e.title || "（無題）", cur = by.get(k) || { dur: 0, start: toMin(e.start) };
+      by.set(k, { dur: cur.dur + evDur(e), start: Math.min(cur.start, toMin(e.start)) });
+    });
+    const top = [...by.entries()].sort((a, b) => b[1].dur - a[1].dur).slice(0, 2);
+    const parts = top.map(([t, v]) => `${bucket(v.start)}は${t}に${fmtDur(v.dur)}`).filter(Boolean);
+    const total = actual.reduce((a, e) => a + evDur(e), 0);
+    L.push(parts.length > 1 ? parts.join("、") + "。" : parts[0] + "。");
+    if (actual.length > top.length) L.push(`この日の記録は${actual.length}件、合わせて${fmtDur(total)}でした。`);
+  }
+  if (jtext) {
+    const sents = jtext.split(/[。！？!?\n]/).map(t => t.trim()).filter(t => t.length >= 4);
+    const cut = (t, n) => t.length > n ? t.slice(0, n) + "…" : t;
+    if (sents.length) L.push(`日記には「${cut(sents[0], 50)}」と書いていました。`);
+    else L.push(`今日は日記に${jtext.length.toLocaleString()}文字を書いていました。`);
+    if (sents.length > 1) L.push(`「${cut(sents[1], 40)}」と、そのときの様子も残っています。`);
+  }
+  if (!actual.length) { if (L.length < 2) L.push("今日は、日記だけの一日でした。"); }
+  else if (!jtext) L.push("残しておきたいことがあれば、今から一行だけ書けます。");
+  else if (L.length < 3) L.push("この一行を、明日の同じ時間に読み返すのもよさそうです。");
+  L.push(jtext ? "明日また迷ったら、この一行を読み返すのもよさそうです。" : "明日の最初の1時間で、決めておきたいことを1つだけ挙げるなら、何でしょう。");
+  void NUM;
+  return L.slice(0, 4);
+}
+async function makeFeedback() {
+  await flushJournal();
+  const lines = buildFeedback(state.day);
+  if (!lines.length) { toast("今日の記録か日記があると、振り返りを作れます"); return; }
+  state.day.feedback = { lines, text: lines.map(t => "・" + t).join("\n"), at: Date.now() };
+  await commit(); renderFeedback(true); renderBanners(); updateTabDots();
+}
+function renderFeedback(anim) {
+  const box = $("#fbCard"); if (!box) return;
+  const fb = state.day.feedback;
+  const bed = isToday() && (nowMin() >= toMin(state.settings.bedtime) || nowMin() < 4 * 60);
+  box.classList.toggle("callout", bed && !fb);
+  if (fb) {
+    const lines = fb.lines || String(fb.text || "").split("\n").map(s => s.replace(/^・/, "")).filter(Boolean);
+    box.innerHTML = `<div class="card-h"><h2>${esc(COPY.fbTitle)}</h2><span class="small muted num">${new Date(fb.at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span></div>
+      ${lines.map((t, i) => `<div class="fb-line" style="--n:${anim ? i : 0}"><b class="num">${i + 1}</b><p>${esc(t)}</p></div>`).join("")}
+      <div class="btn-row" style="margin-top:14px"><button type="button" class="btn plain sm" data-act="make-fb" style="flex:1">${icon("spark", "s")}作り直す</button><button type="button" class="btn plain sm" data-act="copy-fb" style="flex:1">${icon("copy", "s")}コピー</button></div>`;
+  } else {
+    const hasMat = (state.day.events || []).some(e => e.kind !== "plan") || ((state.day.journal && state.day.journal.text) || "").trim().length > 0;
+    const c = hasMat ? COPY.empty.feedback : COPY.empty.feedbackNone;
+    const act = hasMat ? "make-fb" : "go-journal";
+    box.innerHTML = `<div class="card-h"><h2>${esc(COPY.fbTitle)}</h2></div>
+      <div style="display:flex;gap:14px;align-items:center"><div class="bi2">${icon("moon")}</div>
+      <div style="flex:1"><b style="font-size:.96rem">${bed && hasMat ? "そろそろ寝る時刻です" : esc(c.t)}</b>${c.d ? `<p class="small muted" style="margin-top:2px">${esc(c.d)}</p>` : ""}</div></div>
+      <button type="button" class="btn primary" data-act="${act}" style="margin-top:16px">${icon("spark", "s")}${esc(c.cta)}</button>`;
+  }
+}
+
+/* ======================================================================
+   朝のニュース
+   ====================================================================== */
+function renderNews() {
+  const box = $("#newsBox"), news = state.day.news || [], c = COPY.empty.news;
+  let h = `<div class="tl-bar"><span class="label">1本3行 ・ 何が起きた / なぜ大事 / どう説明する</span><span class="small muted num">${news.length}本</span></div>`;
+  if (!news.length) h += `<div class="card empty"><div class="ico">${icon("news", "l")}</div><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p><button type="button" class="btn primary" data-act="news-add">${icon("plus", "s")}${esc(c.cta)}</button></div>`;
+  news.forEach((n, i) => {
+    h += `<article class="news rise" style="--n:${i}"><div class="news-top"><div style="min-width:0"><div class="news-no num">NEWS ${i + 1}</div><h3>${esc(n.headline || "（見出しなし）")}</h3></div>
+      <div style="display:flex;margin:-8px -10px 0 0"><button type="button" class="ib" data-act="news-edit" data-id="${esc(n.id)}" aria-label="ニュースを編集">${icon("edit", "s")}</button><button type="button" class="ib" data-act="news-del" data-id="${esc(n.id)}" aria-label="ニュースを削除">${icon("trash", "s")}</button></div></div>
+      <dl><div><dt>何が起きた</dt><dd>${esc(n.what || "—")}</dd></div><div><dt>なぜ大事</dt><dd>${esc(n.why || "—")}</dd></div><div><dt>どう説明する</dt><dd>${esc(n.how || "—")}</dd></div></dl>
+      ${n.src ? `<div class="src">出典：${esc(n.src)}</div>` : ""}</article>`;
+  });
+  if (news.length) h += `<button type="button" class="btn soft" data-act="news-add">${icon("plus", "s")}ニュースを追加</button>`;
+  box.innerHTML = h;
+}
+function openNewsSheet(n) {
+  const s = sheet(`<div class="sheet-h"><h2>${n ? "ニュースを編集" : "ニュースを追加"}</h2><button class="ib" data-close aria-label="閉じる">${icon("x")}</button></div>
+    <div class="field"><label for="nHead">見出し</label><input class="inp big" id="nHead" type="text" placeholder="例：政権交代で、外交方針が変わる" value="${esc(n ? n.headline : "")}"></div>
+    <div class="field"><label for="nWhat">何が起きた？</label><textarea id="nWhat" style="min-height:70px">${esc(n ? n.what : "")}</textarea></div>
+    <div class="field"><label for="nWhy">なぜ大事？</label><textarea id="nWhy" style="min-height:70px">${esc(n ? n.why : "")}</textarea></div>
+    <div class="field"><label for="nHow">どう説明する？</label><textarea id="nHow" style="min-height:70px">${esc(n ? n.how : "")}</textarea></div>
+    <div class="field"><label for="nSrc">出典</label><input class="inp" id="nSrc" type="text" placeholder="媒体名、URLなど" value="${esc(n ? n.src : "")}"></div>
+    <div class="err" id="nErr"></div><button class="btn primary" id="nSave">保存する</button>`);
+  const q = x => $(x, s.el);
+  q("#nSave").addEventListener("click", async () => {
+    const head = q("#nHead").value.trim();
+    if (!head) { q("#nErr").textContent = "見出しを入れてください"; q("#nHead").focus(); buzz(); return; }
+    if (!n && state.day.news.length >= 3) { /* 1日3本が目安。超えても保存はできる */ }
+    const obj = { id: n ? n.id : uid(), headline: head, what: q("#nWhat").value.trim(), why: q("#nWhy").value.trim(), how: q("#nHow").value.trim(), src: q("#nSrc").value.trim() };
+    if (n) { const i = state.day.news.findIndex(x => x.id === n.id); if (i >= 0) state.day.news[i] = obj; } else state.day.news.push(obj);
+    await commit(); s.close(); renderNews(); renderBanners(); updateTabDots(); toast(n ? "更新しました" : "追加しました");
+  });
+  if (!n) setTimeout(() => { try { q("#nHead").focus({ preventScroll: true }); } catch (_) {} }, 380);
+}
+async function deleteNews(id) {
+  const day = state.day, i = day.news.findIndex(x => x.id === id); if (i < 0) return;
+  const [r] = day.news.splice(i, 1); await putDay(day); renderNews(); renderBanners(); updateTabDots();
+  toast("削除しました", { action: "元に戻す", fn: async () => { day.news.splice(i, 0, r); await putDay(day); if (state.day === day) { renderNews(); renderBanners(); updateTabDots(); } } });
+}
+
+/* ======================================================================
+   哲学（月1回の版管理）
+   ====================================================================== */
+const curMonth = () => `${new Date().getFullYear()}-${pad(new Date().getMonth() + 1)}`;
+const monthLabel = m => { const [y, mm] = String(m).split("-"); return `${y}年${Number(mm)}月`; };
+let philoDraft = "", philoTimer = null;
+async function loadPhilosophy() { state.philo = (await getMeta("philosophy")) || { text: "", month: "", history: [] }; state.philo.history = state.philo.history || []; }
+function renderPhilosophy() {
+  const p = state.philo, box = $("#philoBox"), hist = p.history.slice().reverse();
+  const has = p.history.some(v => v.month === curMonth()), c = COPY.empty.philo;
+  box.innerHTML = `
+    <div class="card"><div class="card-h"><h2>いまの私の哲学</h2><span class="small" style="${has ? "color:var(--accent);font-weight:600" : "color:var(--muted)"}">${has ? "今月の版 保存済み" : monthLabel(curMonth()) + " の版は未保存"}</span></div>
+      <textarea id="pText" class="philo" aria-label="いまの私の哲学" placeholder="大事にしていること、避けていること、変わってきたこと。いまの言葉で。">${esc(p.text || "")}</textarea>
+      <button type="button" class="btn primary" data-act="philo-save" style="margin-top:14px">${icon("check", "s")}${has ? "今月の版を更新" : "今月の版を保存"}</button>
+      <p class="small muted" style="margin-top:10px;text-align:center">版は月に1つ残ります。書きかけは自動で保存されます。</p></div>
+    <div class="card"><div class="card-h"><h2>下書きの材料</h2><button type="button" class="link" data-act="philo-draft">${icon("spark", "s")}下書きの材料を作る</button></div>
+      <div class="quote ${philoDraft ? "" : "muted"}" id="pDraft">${philoDraft ? esc(philoDraft) : "この1か月の日記と記録から、考えの種をまとめます。"}</div>
+      ${philoDraft ? `<div class="btn-row" style="margin-top:12px"><button type="button" class="btn plain sm" data-act="philo-use">${icon("down", "s")}本文に入れる</button><button type="button" class="btn plain sm" data-act="philo-copy">${icon("copy", "s")}コピー</button></div>` : ""}</div>
+    <div class="card"><div class="card-h"><h2>これまでの版</h2><span class="small muted num">${hist.length}版</span></div>
+      ${hist.length ? hist.map((v, i) => `<button type="button" class="hist ${i === 0 ? "first" : ""}" data-act="philo-ver" data-m="${esc(v.month)}"><b>${esc(monthLabel(v.month))}</b><p>${esc((v.text || "").slice(0, 140)) || "（空の版）"}</p></button>`).join("")
+        : `<div class="empty" style="padding:14px 0 4px"><h3 style="font-size:.98rem">${esc(c.t)}</h3>${c.d ? `<p>${esc(c.d)}</p>` : ""}<button type="button" class="btn soft sm" data-act="philo-focus" style="margin-top:12px">${esc(c.cta)}</button></div>`}</div>`;
+  const ta = $("#pText"); ta.addEventListener("input", () => {
+    state.philo.text = ta.value; clearTimeout(philoTimer);
+    philoTimer = setTimeout(() => setMeta("philosophy", state.philo), 600);
+  });
+  ta.addEventListener("blur", () => { clearTimeout(philoTimer); setMeta("philosophy", state.philo); });
+}
+async function savePhilo() {
+  const ta = $("#pText"); const text = ta ? ta.value : state.philo.text, month = curMonth();
+  state.philo.text = text; state.philo.month = month; state.philo.updatedAt = Date.now();
+  const h = state.philo.history, i = h.findIndex(v => v.month === month), v = { month, text, at: Date.now() };
+  if (i >= 0) h[i] = v; else h.push(v);
+  h.sort((a, b) => a.month.localeCompare(b.month));
+  await setMeta("philosophy", state.philo); renderPhilosophy(); buzz(); toast("今月の版を保存しました");
+}
+async function makePhiloDraft() {
+  const days = await allDays(), since = Date.now() - 30 * 86400000;
+  const recent = days.filter(d => parseYmd(d.date).getTime() >= since);
+  const jchars = recent.reduce((a, d) => a + (((d.journal && d.journal.text) || "").length), 0);
+  const jdays = recent.filter(d => ((d.journal && d.journal.text) || "").trim().length > 0).length;
+  const by = {};
+  recent.forEach(d => (d.events || []).filter(e => e.kind !== "plan").forEach(e => { by[e.title] = (by[e.title] || 0) + evDur(e); }));
+  const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `「${k}」${fmtDur(v)}`).join("、") || "まだ記録がありません";
+  const snips = recent.filter(d => ((d.journal && d.journal.text) || "").trim()).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)
+    .map(d => { const t = d.journal.text.trim().replace(/\s+/g, " "); return `・${Number(d.date.slice(5, 7))}/${Number(d.date.slice(8))}　${t.slice(0, 50)}${t.length > 50 ? "…" : ""}`; });
+  philoDraft = `この1か月：日記を書いた日は${jdays}日、${jchars.toLocaleString()}文字。よく時間を使ったのは ${top}。
+${snips.length ? "\n最近の言葉\n" + snips.join("\n") + "\n" : ""}
+次の4つの観点で、いまの自分を言葉にしてみてください。
+・大事にしていること（手放せないもの）
+・避けていること（近づきたくないこと）
+・繰り返している失敗（同じ形でつまずくこと）
+・ここ1か月で変わったこと（昔の自分と違う判断）`;
+  renderPhilosophy(); toast("材料をまとめました");
+}
+function openPhiloVersion(m) {
+  const v = state.philo.history.find(x => x.month === m); if (!v) return;
+  const s = sheet(`<div class="sheet-h"><h2>${esc(monthLabel(v.month))} の版</h2><button class="ib" data-close aria-label="閉じる">${icon("x")}</button></div>
+    <p class="small muted num" style="margin:-4px 0 12px">保存 ${new Date(v.at).toLocaleDateString("ja-JP")}</p>
+    <div class="quote" style="font-size:.98rem;line-height:2">${esc(v.text || "（空の版）")}</div>
+    <div class="btn-row" style="margin-top:16px"><button class="btn plain" id="vCopy">${icon("copy", "s")}コピー</button><button class="btn primary" id="vUse">${icon("down", "s")}本文に戻す</button></div>`);
+  $("#vCopy", s.el).addEventListener("click", () => copyText(v.text || "").then(ok => toast(ok ? "コピーしました" : "コピーできませんでした")));
+  $("#vUse", s.el).addEventListener("click", async () => { state.philo.text = v.text || ""; await setMeta("philosophy", state.philo); s.close(); renderPhilosophy(); toast("本文に戻しました（保存で今月の版になります）"); });
+}
+async function copyText(t) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return true; } } catch (_) {}
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0;left:-999px"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (_) { return false; }
+}
+
+/* ======================================================================
+   検索
+   ====================================================================== */
+let searchTimer = null, lastQuery = "";
+function renderSearch() {
+  const box = $("#searchBox"), c = COPY.empty.search;
+  box.innerHTML = `<div class="sbox">${icon("search")}<input class="inp" id="sInput" type="search" placeholder="記録と日記を探す" autocomplete="off" enterkeyhint="search" value="${esc(lastQuery)}"><button type="button" class="clr" data-act="s-clear" aria-label="消す" ${lastQuery ? "" : "hidden"}>${icon("x", "s")}</button></div>
+    <div id="sRes"><div class="card empty"><div class="ico">${icon("search", "l")}</div><h3>${esc(c.t)}</h3>${c.d ? `<p>${esc(c.d)}</p>` : ""}${c.cta ? `<button type="button" class="btn soft sm" data-act="s-focus" style="margin-top:12px">${esc(c.cta)}</button>` : ""}</div></div>`;
+  const inp = $("#sInput");
+  inp.addEventListener("input", () => { lastQuery = inp.value; $(".clr", box).hidden = !inp.value; clearTimeout(searchTimer); searchTimer = setTimeout(() => runSearch(inp.value.trim()), 200); });
+  if (lastQuery) runSearch(lastQuery.trim());
+}
+async function runSearch(q) {
+  const box = $("#sRes"); if (!box) return;
+  if (!q) { const c = COPY.empty.search; box.innerHTML = `<div class="card empty"><div class="ico">${icon("search", "l")}</div><h3>${esc(c.t)}</h3>${c.cta ? `<button type="button" class="btn soft sm" data-act="s-focus" style="margin-top:12px">${esc(c.cta)}</button>` : ""}</div>`; return; }
+  const days = await allDays(), ql = q.toLowerCase(), hits = [];
+  days.forEach(d => {
+    (d.events || []).forEach(ev => {
+      if ((ev.title + " " + (ev.memo || "")).toLowerCase().includes(ql)) hits.push({ date: d.date, type: ev.kind === "plan" ? "予定" : "記録", title: ev.title, text: ev.memo || "", time: ev.start, min: toMin(ev.start) });
+    });
+    const j = (d.journal && d.journal.text) || "", i = j.toLowerCase().indexOf(ql);
+    if (i >= 0) hits.push({ date: d.date, type: "日記", title: "", text: (i > 30 ? "…" : "") + j.slice(Math.max(0, i - 30), i + 60).replace(/\s+/g, " ").trim() + (j.length > i + 60 ? "…" : "") });
+  });
+  hits.sort((a, b) => b.date.localeCompare(a.date) || (a.min || 0) - (b.min || 0));
+  if (!hits.length) { const c = COPY.empty.searchNone; box.innerHTML = `<div class="card empty"><div class="ico">${icon("search", "l")}</div><h3>${esc(c.t)}</h3><button type="button" class="btn soft sm" data-act="s-focus" style="margin-top:12px">${esc(c.cta)}</button></div>`; return; }
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), hl = s => esc(s).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`);
+  void re;
+  let h = `<div class="sgroup num">${hits.length}件${hits.length > 60 ? "（新しい順に60件）" : ""}</div>`;
+  hits.slice(0, 60).forEach((x, i) => {
+    const d = parseYmd(x.date);
+    h += `<button type="button" class="sres rise" style="--n:${Math.min(i, 8)}" data-act="s-open" data-date="${x.date}" data-type="${x.type}" data-min="${x.min == null ? "" : x.min}"><span class="meta"><span class="tag ${x.type === "予定" ? "plan" : ""}">${x.type}</span><span class="num">${d.getMonth() + 1}月${d.getDate()}日（${WD[d.getDay()]}）${x.time ? " " + x.time : ""}</span></span>${x.title ? `<b>${hl(x.title)}</b>` : ""}${x.text ? `<p>${hl(x.text)}</p>` : ""}</button>`;
+  });
+  box.innerHTML = h;
+}
+
+/* ======================================================================
+   設定
+   ====================================================================== */
+function renderSettings() {
+  const s = state.settings, box = $("#settingsBox");
+  const perm = ("Notification" in window) ? Notification.permission : "unsupported";
+  const nh = perm === "granted" ? "通知はオンです" : perm === "denied" ? "通知はオフです（ブラウザの設定で変えられます）" : perm === "unsupported" ? COPY.notif.unsupported : "許可すると、朝と寝る前の時刻にお知らせします";
+  const seg = (id, cur, opts) => `<div class="seg" id="${id}" role="group">${opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(cur) === v}">${l}</button>`).join("")}</div>`;
+  const storeName = storageMode === "idb" ? "この端末のブラウザ内（IndexedDB）" : storageMode === "ls" ? "この端末のブラウザ内（容量に限りあり）" : "保存できない画面です（閉じると消えます）";
+  box.innerHTML = `
+    <div class="gtitle">時刻</div>
+    <div class="group">
+      <div class="setrow"><div><div class="lbl">朝のニュース</div><div class="hint">この時刻から、解説をすすめます</div></div><input class="inp num" type="time" id="setMorning" value="${esc(s.morning)}"></div>
+      <div class="setrow"><div><div class="lbl">就寝</div><div class="hint">この時刻に、振り返りを声かけします</div></div><input class="inp num" type="time" id="setBedtime" value="${esc(s.bedtime)}"></div>
+    </div>
+    <div class="gtitle">表示</div>
+    <div class="group">
+      <div class="setrow"><div class="lbl">テーマ</div>${seg("segTheme", s.theme, [["auto", "自動"], ["light", "ライト"], ["dark", "ダーク"]])}</div>
+      <div class="setrow"><div class="lbl">文字の大きさ</div>${seg("segFont", s.font, [["15", "小"], ["16", "標準"], ["18", "大"]])}</div>
+      <div class="setrow"><div><div class="lbl">通知</div><div class="hint" id="notifHint">${esc(nh)}</div></div><button type="button" class="btn soft sm" data-act="notif" ${perm === "granted" || perm === "unsupported" ? "disabled" : ""}>${icon("bell", "s")}通知を許可</button></div>
+    </div>
+    <div class="gtitle">データ</div>
+    <div class="group">
+      <div class="setrow"><div><div class="lbl">バックアップ</div><div class="hint">記録・日記・写真・音声をJSONで書き出し</div></div><button type="button" class="btn soft sm" data-act="export">${icon("up", "s")}JSONを書き出す</button></div>
+      <div class="setrow"><div><div class="lbl">読み込み</div><div class="hint">書き出したファイルから戻す</div></div><button type="button" class="btn soft sm" data-act="import">${icon("down", "s")}JSONを読み込む</button></div>
+      <div class="setrow"><div><div class="lbl" style="color:var(--danger)">すべてのデータを削除</div><div class="hint">元に戻せません</div></div><button type="button" class="btn danger sm" data-act="clear">${icon("trash", "s")}削除する</button></div>
+    </div>
+    <p class="small muted" style="margin:0 6px;line-height:1.8">データの保存先：${esc(storeName)}。機種変更のときは「書き出す」で持ち出してください。</p>
+    <button type="button" class="link" data-act="intro" style="align-self:flex-start;margin-left:4px">使い方をもう一度見る</button>`;
+  const bind = (id, fn) => $$(`#${id} button`, box).forEach(b => b.addEventListener("click", () => { $$(`#${id} button`, box).forEach(x => x.setAttribute("aria-pressed", String(x === b))); fn(b.dataset.v); }));
+  bind("segTheme", v => { state.settings.theme = v; saveSettings(); });
+  bind("segFont", v => { state.settings.font = v; saveSettings(); });
+  $("#setMorning").addEventListener("change", e => { if (e.target.value) { state.settings.morning = e.target.value; saveSettings(); updateTabDots(); } });
+  $("#setBedtime").addEventListener("change", e => { if (e.target.value) { state.settings.bedtime = e.target.value; saveSettings(); updateTabDots(); } });
+}
+async function exportData() {
+  const days = await allDays(), media = {};
+  for (const d of days) for (const id of mediaIdsOf(d)) { if (media[id]) continue; const m = await mediaDataURL(id); if (m) media[id] = m; }
+  const payload = { app: "一日の記録", version: 2, exportedAt: new Date().toISOString(), settings: state.settings, philosophy: state.philo, days, media };
+  const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `一日の記録_${ymd(new Date())}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 1500);
+  toast(`書き出しました（${days.length}日分）`);
+}
+async function importData(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || !Array.isArray(data.days)) throw new Error("bad");
+    for (const [id, m] of Object.entries(data.media || {})) { if (m && m.dataUrl) await putMediaRaw(id, dataURLtoBlob(m.dataUrl), m.name || ""); }
+    for (const d of data.days) { if (d && d.date) { d.events = d.events || []; d.news = d.news || []; await putDay(d); } }
+    if (data.settings) { state.settings = { ...DEFAULT_SETTINGS, ...data.settings }; await saveSettings(); }
+    if (data.philosophy) { state.philo = data.philosophy; state.philo.history = state.philo.history || []; await setMeta("philosophy", state.philo); }
+    mediaCache.clear(); await loadDay(); await loadRecent(); renderHeader(); await renderView(state.view);
+    toast(`読み込みました（${data.days.length}日分）`);
+  } catch (err) { toast("読み込めませんでした。書き出したファイルを選んでください"); }
+}
+
+/* ======================================================================
+   通知（開いている間に時刻を見て知らせる）
+   ====================================================================== */
+const canNotify = () => ("Notification" in window) && Notification.permission === "granted";
+async function checkNotify() {
+  try {
+    if (!state.day || !isToday() || !canNotify()) return;
+    const n = nowMin(), flags = state.day.notify || {};
+    const fire = async (key, c) => { if (flags[key]) return; try { new Notification(c[0], { body: c[1], tag: key }); } catch (_) {} flags[key] = true; state.day.notify = flags; await commit(); };
+    if (n >= toMin(state.settings.morning) && n < 11 * 60) await fire("morning", COPY.notif.morning);
+    if (n >= toMin(state.settings.bedtime) || n < 3 * 60) await fire("bedtime", COPY.notif.bedtime);
+  } catch (_) {}
+}
+
+/* ======================================================================
+   オンボーディング
+   ====================================================================== */
+const ART = [
+  '<rect x="46" y="22" width="108" height="136" rx="22"/><circle cx="72" cy="58" r="5"/><path d="M86 58h42"/><circle cx="72" cy="86" r="5"/><path d="M86 86h30"/><rect x="66" y="108" width="68" height="26" rx="8" stroke-dasharray="5 5"/>',
+  '<path d="M52 30h72l24 24v100H52z"/><path d="M124 30v24h24"/><path d="M72 78h56M72 100h56M72 122h34"/>',
+  '<circle cx="100" cy="92" r="52"/><path d="M100 60v34l22 14"/><path d="M40 30l12 12M160 30l-12 12" /><path d="M100 24v8M100 152v8"/>',
+];
+let onbOpen = false;
+function showOnboarding(fromSettings) {
+  if (onbOpen) return; onbOpen = true;
+  const el = document.createElement("div"); el.className = "onb";
+  const slides = COPY.onboarding.map((c, i) => `<div class="onb-slide ${i === 0 ? "on" : ""}" data-i="${i}"><div class="onb-art"><svg viewBox="0 0 200 180" aria-hidden="true">${ART[i]}</svg></div><h2>${esc(c.t)}</h2><p>${esc(c.d)}</p>
+    ${i === 2 ? `<div class="onb-set"><div class="r"><span>朝のニュース</span><input class="inp num" type="time" id="oMorning" value="${esc(state.settings.morning)}"></div><div class="r"><span>就寝</span><input class="inp num" type="time" id="oBed" value="${esc(state.settings.bedtime)}"></div></div>` : ""}</div>`).join("");
+  el.innerHTML = `<button type="button" class="onb-skip" id="oSkip">${esc(COPY.btn.skip)}</button><div class="onb-track">${slides}</div>
+    <div class="onb-foot"><button type="button" class="onb-skip" id="oBack" style="align-self:center;margin:0 auto 6px;visibility:hidden">${esc(COPY.btn.back)}</button><div class="dots">${COPY.onboarding.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</div><button type="button" class="btn primary" id="oNext">${esc(COPY.btn.next)}</button></div>`;
+  document.body.appendChild(el);
+  let i = 0; const n = COPY.onboarding.length;
+  const go = k => {
+    i = k;
+    $$(".onb-slide", el).forEach((s, j) => { s.classList.toggle("on", j === i); s.classList.toggle("past", j < i); });
+    $$(".dots i", el).forEach((d, j) => d.classList.toggle("on", j === i));
+    $("#oNext", el).textContent = i === n - 1 ? COPY.btn.start : COPY.btn.next;
+    $("#oSkip", el).hidden = i === n - 1;
+    $("#oBack", el).style.visibility = i === 0 ? "hidden" : "visible";
+  };
+  const finish = async () => {
+    const m = $("#oMorning", el), b = $("#oBed", el);
+    if (m && m.value) state.settings.morning = m.value; if (b && b.value) state.settings.bedtime = b.value;
+    await saveSettings(); await setMeta("introSeen", true);
+    el.classList.add("out"); setTimeout(() => { el.remove(); onbOpen = false; }, 380);
+    if (!fromSettings) { renderBanners(); updateTabDots(); }
+    if (state.view === "settings") renderSettings();
+    if ("Notification" in window && Notification.permission === "default" && !fromSettings) setTimeout(() => toast("通知は、設定から許可できます"), 600);
+  };
+  $("#oNext", el).addEventListener("click", () => { if (i < n - 1) go(i + 1); else finish(); });
+  $("#oSkip", el).addEventListener("click", finish);
+  $("#oBack", el).addEventListener("click", () => { if (i > 0) go(i - 1); });
+  go(0);
+}
+
+/* ======================================================================
+   操作の割り当て（イベント委譲）
+   ====================================================================== */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-act]");
+  if (!t) { if (e.target.closest("#tlGrid")) onGridTap(e); return; }
+  const a = t.dataset.act;
+  switch (a) {
+    case "tab": switchView(t.dataset.view); break;
+    case "go-search": switchView("search"); break;
+    case "go-settings": switchView("settings"); break;
+    case "back": switchView(state.prevView || "today"); break;
+    case "prev": shiftDay(-1); break;
+    case "next": shiftDay(1); break;
+    case "today": goDay(ymd(new Date())); break;
+    case "goday": goDay(t.dataset.date); break;
+    case "plan-tomorrow": { const tm = ymd(addDays(new Date(), 1)); await goDay(tm, "today"); openEventSheet(null, "09:00", "plan"); break; }
+    case "new": openEventSheet(null, !state.day || !isToday() ? "09:00" : null, null); break;
+    case "new-plan": openEventSheet(null, isToday() ? null : "09:00", "plan"); break;
+    case "go-journal": await switchView("journal"); setTimeout(() => { const ta = $("#jText"); if (ta) { try { ta.focus({ preventScroll: true }); } catch (_) {} } }, 120); break;
+    case "s-focus": { const i = $("#sInput"); if (i) { i.focus(); i.select(); } break; }
+    case "philo-focus": { const ta = $("#pText"); if (ta) { ta.focus(); ta.scrollIntoView({ behavior: "smooth", block: "center" }); } break; }
+    case "event": { const ev = state.day.events.find(x => x.id === t.dataset.id); if (ev) openDetail(ev); break; }
+    case "hide-ls": lsNoteHidden = true; renderBanners(); break;
+    case "go-news": switchView("news"); break;
+    case "bed-feedback": await makeFeedback(); await switchView("journal"); setTimeout(() => { const c = $("#fbCard"); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }, 80); break;
+    case "make-fb": t.disabled = true; await makeFeedback(); toast("振り返りを作りました"); break;
+    case "copy-fb": toast((await copyText(state.day.feedback ? state.day.feedback.text : "")) ? "コピーしました" : "コピーできませんでした"); break;
+    case "prompt": { const ta = $("#jText"); if (ta) { ta.value = t.dataset.p + "：\n"; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.dispatchEvent(new Event("input")); } break; }
+    case "mic": micToggle(); break;
+    case "news-add": openNewsSheet(null); break;
+    case "news-edit": { const n = state.day.news.find(x => x.id === t.dataset.id); if (n) openNewsSheet(n); break; }
+    case "news-del": deleteNews(t.dataset.id); break;
+    case "philo-save": savePhilo(); break;
+    case "philo-draft": makePhiloDraft(); break;
+    case "philo-use": { const ta = $("#pText"); if (ta) { ta.value = (ta.value ? ta.value + "\n\n" : "") + philoDraft; ta.dispatchEvent(new Event("input")); toast("本文に入れました"); } break; }
+    case "philo-copy": toast((await copyText(philoDraft)) ? "コピーしました" : "コピーできませんでした"); break;
+    case "philo-ver": openPhiloVersion(t.dataset.m); break;
+    case "s-clear": { const i = $("#sInput"); if (i) { i.value = ""; lastQuery = ""; i.dispatchEvent(new Event("input")); i.focus(); } break; }
+    case "s-open": { const ty = t.dataset.type, m = t.dataset.min; await goDay(t.dataset.date, ty === "日記" ? "journal" : "today", m === "" ? null : Number(m)); break; }
+    case "notif": {
+      if (!("Notification" in window)) { toast("この環境では通知を使えません"); break; }
+      try { const p = await Notification.requestPermission(); renderSettings(); if (p === "granted") { try { new Notification("通知をオンにしました", { body: "朝と就寝の時刻にお知らせします。" }); } catch (_) {} } } catch (_) { toast("通知を許可できませんでした"); }
+      break;
+    }
+    case "export": exportData(); break;
+    case "import": $("#importFile").click(); break;
+    case "clear": {
+      if (await confirmSheet({ title: "すべてのデータを削除しますか？", body: "この操作は取り消せません。記録、日記、写真、音声、哲学がこの端末から消えます。先に「JSONを書き出す」でバックアップできます。", ok: "すべて削除する", cancel: "キャンセル", danger: true })) {
+        await clearAllData(); await loadDay(); state.recent = []; philoDraft = ""; await loadPhilosophy(); renderHeader(); await renderView(state.view); toast("削除しました");
+      }
+      break;
+    }
+    case "intro": showOnboarding(true); break;
+  }
+});
+$("#importFile").addEventListener("change", async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) await importData(f); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { flushJournal(); return; }
+  const td = ymd(new Date());
+  if (state.view === "today" && isToday()) { updateNowLine(); }
+  checkNotify(); updateTabDots();
+  void td;
+});
+window.addEventListener("pagehide", () => { flushJournal(); });
+window.addEventListener("error", () => {});
+
+/* ======================================================================
+   起動
+   ====================================================================== */
+async function init() {
+  buildChrome();
+  try {
+    await initStorage();
+    await loadSettings();
+    await loadPhilosophy();
+    await loadDay();
+    await loadRecent();
+    renderHeader();
+    await renderView("today");
+    $("#view-today").classList.add("enter");
+    setTimeout(scrollToFocus, 60);
+    gcMedia();
+    if (!(await getMeta("introSeen"))) showOnboarding(false);
+    checkNotify();
+    setInterval(() => { if (!document.hidden) { if (state.view === "today") updateNowLine(); checkNotify(); updateTabDots(); } }, 60 * 1000);
+  } catch (err) {
+    document.body.innerHTML = `<div style="padding:48px 24px;font-family:system-ui,sans-serif;line-height:1.9;max-width:520px;margin:0 auto"><h2 style="margin:0 0 8px">この画面では開けませんでした</h2><p>ファイルをダウンロードして、SafariかChromeで開いてください。</p></div>`;
+  }
+}
+init();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
